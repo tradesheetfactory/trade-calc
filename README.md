@@ -3,7 +3,7 @@
 단타 리스크 관리를 위한 무료 웹 포지션 계산기입니다. GitHub Pages로 무료 배포됩니다.
 
 - **라이브**: https://tradesheetfactory.github.io/trade-calc/
-- **파일**: `index.html` 단일 파일 (외부 요청 0건, 설치·회원가입 없음)
+- **파일**: `index.html` 단일 파일 (외부 요청 0건, 설치·회원가입 없음), 공유 카드 `og-image.png`(1200×630), `robots.txt`, `sitemap.xml`
 
 ## 기능
 
