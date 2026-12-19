@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tradesheetfactory.github.io/trade-calc/sitemap.xml
