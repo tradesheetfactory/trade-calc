@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>포지션 사이징 계산기 — 단타 리스크 관리 (무료)</title>
+<meta name="description" content="운용자금과 1회 허용 손실(%), 매수가·손절가·목표가를 넣으면 최대 매수 수량, 1·2차 분할 수량, 손익비, 수수료 포함 손절 손실을 계산하는 무료 포지션 사이징 계산기.">
+<style>
+  :root{
+    --bg:#F8FAFC; --card:#FFFFFF; --text:#111827; --muted:#6B7280; --line:#D1D5DB;
+    --accent:#2563EB; --accent-dark:#1D4ED8; --navy:#1E3A8A;
+    --yellow:#FFF9DB; --grey:#F3F4F6; --red:#FEE2E2; --red-t:#991B1B;
+    --green:#DCFCE7; --green-t:#166534; --blue-l:#EFF6FF;
+    --radius:16px; --shadow:0 6px 24px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55; font-size:16px;
+  }
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header.hero{
+    background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 60%,#1E3A8A 100%);
+    color:#fff;border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  header.hero .badge{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  header.hero h1{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);line-height:1.25}
+  header.hero p{margin:0;color:#DBEAFE;font-size:14px}
+  .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid #E5E7EB;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+  }
+  .card h2{
+    font-size:15px;margin:0 0 12px;color:var(--navy);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:7px;background:var(--blue-l);
+    color:var(--accent);font-size:12px;font-weight:800;
+  }
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  .field .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);
+    background:var(--yellow);font-size:16px;font-weight:700;color:var(--text);
+    outline:none;transition:border-color .15s, box-shadow .15s;
+    appearance:none;-webkit-appearance:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .field input::placeholder{color:#9CA3AF;font-weight:500}
+  .field select{background-image:linear-gradient(45deg,transparent 50%,#6B7280 50%),linear-gradient(135deg,#6B7280 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  .field.unit{position:relative}
+  .field.unit .u{position:absolute;right:12px;bottom:11px;font-size:13px;color:var(--muted);font-weight:600;pointer-events:none}
+  .field.unit input{padding-right:42px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}.grid3 .span-all{grid-column:1/-1}}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    padding:11px 10px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted);
+    transition:all .15s;
+  }
+  .seg button.active{background:var(--blue-l);border-color:var(--accent);color:var(--accent-dark);box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  details.fees{border-top:1px dashed #E5E7EB;margin-top:6px;padding-top:10px}
+  details.fees summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between}
+  details.fees summary::-webkit-details-marker{display:none}
+  details.fees summary::after{content:"펼치기 ▾";font-size:12px;color:var(--muted);font-weight:600}
+  details.fees[open] summary::after{content:"접기 ▴"}
+  details.fees .grid3{margin-top:10px}
+  details.fees input{background:var(--grey);font-size:14px;padding:9px 10px}
+  details.fees label{font-size:12px;font-weight:600;color:#374151}
+  .warn{
+    display:none;background:var(--red);border:1px solid #FCA5A5;color:var(--red-t);
+    border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:12px;
+  }
+  .warn.show{display:block}
+  .result-hero{
+    background:linear-gradient(135deg,#EFF6FF,#DBEAFE);
+    border:1px solid #BFDBFE;border-radius:14px;padding:14px 16px;margin-bottom:12px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .result-hero .label{font-size:13px;font-weight:700;color:var(--navy)}
+  .result-hero .big{font-size:clamp(28px,4.6vw,38px);font-weight:900;color:var(--accent-dark);letter-spacing:-.01em;line-height:1.1}
+  .result-hero .big small{font-size:15px;font-weight:700;margin-left:2px}
+  .result-hero .sub{font-size:12px;color:var(--muted);width:100%}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media (max-width:420px){.res-grid{grid-template-columns:1fr}}
+  .tile{background:var(--grey);border:1px solid #E5E7EB;border-radius:12px;padding:11px 12px}
+  .tile .k{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px}
+  .tile .v{font-size:17px;font-weight:800;color:var(--text)}
+  .tile .v small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .tile.warn-tile{background:var(--red);border-color:#FCA5A5}
+  .tile.warn-tile .v{color:var(--red-t)}
+  .tile.ok-tile{background:var(--green);border-color:#86EFAC}
+  .tile.ok-tile .v{color:var(--green-t)}
+  .bar{height:9px;border-radius:999px;background:#E5E7EB;overflow:hidden;margin-top:7px}
+  .bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#F59E0B,#DC2626);width:0%;transition:width .2s}
+  .note{font-size:12px;color:var(--muted);margin:8px 0 0}
+  .split-row{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border:1px solid #E5E7EB;border-radius:11px;margin-bottom:8px;background:#fff}
+  .split-row .t{font-size:13px;font-weight:700}
+  .split-row .n{font-size:15px;font-weight:800;color:var(--navy)}
+  .split-row .n small{font-size:12px;color:var(--muted);font-weight:600;margin-left:4px}
+  .ref-stops{margin-top:10px;border-top:1px dashed #E5E7EB;padding-top:10px}
+  .ref-stops .ref-title{
+    margin:0 0 8px;font-size:13px;font-weight:700;color:var(--navy);
+    display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;
+    word-break:keep-all;
+  }
+  .ref-stops .ref-title .hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .ref-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+  @media (max-width:520px){.ref-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .ref-stop{
+    display:flex;flex-direction:column;align-items:center;gap:2px;
+    padding:9px 6px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;cursor:pointer;font-family:inherit;color:var(--text);
+    transition:all .15s;word-break:keep-all;
+  }
+  .ref-stop:hover{border-color:#93C5FD}
+  .ref-stop:focus-visible{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .ref-stop .pct{
+    font-size:12px;font-weight:800;color:var(--red-t);background:var(--red);
+    border-radius:999px;padding:1px 9px;line-height:1.45;
+  }
+  .ref-stop .px{font-size:14px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+  .ref-stop .w{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+  .ref-stop.active{border-color:var(--accent);background:var(--blue-l);box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  .ref-stop.active .pct{background:var(--accent);color:#fff}
+  .ref-note{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.5;word-break:keep-all}
+  .cta{
+    margin-top:8px;background:linear-gradient(135deg,#111827,#1F2937);color:#fff;
+    border-radius:18px;padding:22px 16px;text-align:center;box-shadow:var(--shadow);
+    word-break:keep-all;
+  }
+  .cta p{margin:0 0 10px;font-size:14px;color:#E5E7EB;word-break:keep-all}
+  .cta a.btn, #pro-cta{
+    display:inline-block;max-width:100%;background:#FACC15;color:#111827;text-decoration:none;
+    font-weight:900;font-size:clamp(14px,3.9vw,16px);line-height:1.35;padding:13px 18px;border-radius:12px;
+    box-shadow:0 4px 0 #B45309;transition:transform .1s;
+    word-break:keep-all;
+  }
+  .cta a.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #B45309}
+  .cta .soon{display:block;margin-top:9px;font-size:12px;line-height:1.55;color:#9CA3AF;word-break:keep-all}
+  footer.disclaimer{
+    margin-top:20px;background:var(--red);border:1px solid #FCA5A5;border-radius:14px;
+    padding:14px 16px;font-size:12.5px;color:var(--red-t);line-height:1.6;
+  }
+  footer.disclaimer b{display:block;margin-bottom:4px;font-size:13px}
+  .foot-meta{margin-top:14px;font-size:12px;color:var(--muted);text-align:center}
+  @media (prefers-color-scheme: dark){
+    /* 입력 대비를 위해 다크모드에서도 밝은 카드 유지(인쇄/스크린샷 대비) */
+    body{background:#F1F5F9}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge">무료 도구 · 회원가입 없음 · 설치 없음</div>
+    <h1>포지션 사이징 계산기</h1>
+    <p>운용자금과 1회 허용 손실(%), 매수가·손절가·목표가만 넣으면 <b>수수료·세금까지 포함해 허용 손실을 넘지 않는 최대 매수 수량</b>과 <b>1·2차 분할 수량</b>, <b>손익비</b>, <b>수수료 포함 손절 손실</b>이 바로 나옵니다.</p>
+  </header>
+
+  <div class="layout">
+    <!-- 왼쪽: 입력 -->
+    <div>
+      <section class="card" aria-labelledby="sec1">
+        <h2 id="sec1"><span class="num">1</span>기본 정보</h2>
+        <div class="grid2">
+          <div class="field unit">
+            <label for="capital">운용자금</label>
+            <input id="capital" type="number" inputmode="decimal" min="0" step="100000" value="10000000">
+            <span class="u">원</span>
+          </div>
+          <div class="field unit">
+            <label for="lossPct">1회 허용 손실</label>
+            <input id="lossPct" type="number" inputmode="decimal" min="0" step="0.1" value="2">
+            <span class="u">%</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>시장</label>
+          <div class="seg" role="group" aria-label="시장 선택">
+            <button type="button" id="btnKR" class="active" aria-pressed="true">국내주식 (KR · 원)</button>
+            <button type="button" id="btnUS" aria-pressed="false">미국주식 (US · 달러)</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="sec2">
+        <h2 id="sec2"><span class="num">2</span>진입가 · 손절가 · 목표가</h2>
+        <div class="grid3">
+          <div class="field unit">
+            <label for="entry">매수가</label>
+            <input id="entry" type="number" inputmode="decimal" min="0" step="any" value="73500">
+            <span class="u cur">원</span>
+          </div>
+          <div class="field unit">
+            <label for="stop">손절가</label>
+            <input id="stop" type="number" inputmode="decimal" min="0" step="any" value="72000">
+            <span class="u cur">원</span>
+          </div>
+          <div class="field unit">
+            <label for="target">목표가</label>
+            <input id="target" type="number" inputmode="decimal" min="0" step="any" value="76000">
+            <span class="u cur">원</span>
+          </div>
+        </div>
+
+        <div class="ref-stops" id="refStops">
+          <p class="ref-title">참고용 손절 % 가격표 <span class="hint">탭하면 손절가에 바로 적용됩니다</span></p>
+          <div class="ref-grid" role="group" aria-label="참고용 손절 % 가격표">
+            <button type="button" class="ref-stop" data-pct="1" aria-pressed="false">
+              <span class="pct">-1%</span>
+              <span class="px">—</span>
+              <span class="w">손절폭 —</span>
+            </button>
+            <button type="button" class="ref-stop" data-pct="2" aria-pressed="false">
+              <span class="pct">-2%</span>
+              <span class="px">—</span>
+              <span class="w">손절폭 —</span>
+            </button>
+            <button type="button" class="ref-stop" data-pct="3" aria-pressed="false">
+              <span class="pct">-3%</span>
+              <span class="px">—</span>
+              <span class="w">손절폭 —</span>
+            </button>
+            <button type="button" class="ref-stop" data-pct="5" aria-pressed="false">
+              <span class="pct">-5%</span>
+              <span class="px">—</span>
+              <span class="w">손절폭 —</span>
+            </button>
+          </div>
+          <p class="ref-note">※ 단순 비율 참고 계산이며 투자 조언이 아닙니다. 실제 손절가는 본인 기준에 맞게 입력하세요.</p>
+        </div>
+
+        <div class="field" id="fxField" style="display:none">
+          <label for="fx">현재 환율 <span class="hint">KRW/USD · 비우면 1,380 적용</span></label>
+          <div class="unit" style="position:relative">
+            <input id="fx" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1380" value="1380">
+          </div>
+        </div>
+
+        <div class="grid2">
+          <div class="field unit">
+            <label for="r1">1차 분할 비율</label>
+            <input id="r1" type="number" inputmode="decimal" min="0" step="1" value="50">
+            <span class="u">%</span>
+          </div>
+          <div class="field unit">
+            <label for="r2">2차 분할 비율</label>
+            <input id="r2" type="number" inputmode="decimal" min="0" step="1" value="50">
+            <span class="u">%</span>
+          </div>
+        </div>
+        <p class="note">1차 + 2차 비율의 합은 100%가 되게 넣으세요. 합계에 대한 상대 비율로 계산합니다(예: 40 / 60 → 40% / 60%).</p>
+
+        <details class="fees" id="feeBox">
+          <summary>수수료 · 세금 기본값 (증권사에 맞게 수정)</summary>
+
+          <div id="feeKR">
+            <div class="grid3">
+              <div class="field unit">
+                <label for="krBuy">국장 매수 수수료율</label>
+                <input id="krBuy" type="number" inputmode="decimal" min="0" step="0.001" value="0.015">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="krSell">국장 매도 수수료율</label>
+                <input id="krSell" type="number" inputmode="decimal" min="0" step="0.001" value="0.015">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="krTax">국장 거래세율</label>
+                <input id="krTax" type="number" inputmode="decimal" min="0" step="0.01" value="0.20">
+                <span class="u">%</span>
+              </div>
+            </div>
+            <p class="note">예시값입니다. 거래세는 매도 대금에만 부과됩니다.</p>
+          </div>
+
+          <div id="feeUS" style="display:none">
+            <div class="grid3">
+              <div class="field unit">
+                <label for="usRate">미장 비율 수수료율</label>
+                <input id="usRate" type="number" inputmode="decimal" min="0" step="0.01" value="0.25">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="usPer">미장 건당 수수료</label>
+                <input id="usPer" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+                <span class="u">$</span>
+              </div>
+              <div class="field unit">
+                <label for="usSec">SEC Fee</label>
+                <input id="usSec" type="number" inputmode="decimal" min="0" step="0.00001" value="0.00206">
+                <span class="u">%</span>
+              </div>
+            </div>
+            <p class="note">예시값입니다. SEC Fee는 매도 대금에만 부과됩니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 결과 -->
+    <div>
+      <section class="card" aria-labelledby="sec3" aria-live="polite">
+        <h2 id="sec3"><span class="num">3</span>계산 결과</h2>
+        <div class="warn" id="warnBox" role="alert"></div>
+
+        <div class="result-hero">
+          <div>
+            <div class="label">최대 매수 가능 수량</div>
+            <div class="big"><span id="maxQty">120</span><small>주</small></div>
+          </div>
+          <div style="text-align:right">
+            <div class="label">1회 허용 손실 금액</div>
+            <div style="font-size:16px;font-weight:800;color:var(--navy)"><span id="allowedLoss">200,000</span>원</div>
+          </div>
+          <div class="sub" id="maxAmtSub">최대 매수 금액 8,820,000원 · 1주당 손절 손실 1,666원 (수수료·세금 포함)</div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile">
+            <div class="k">예상 손익비 (R:R)</div>
+            <div class="v" id="rr">1.67 : 1</div>
+          </div>
+          <div class="tile">
+            <div class="k">손익분기 가격 <span style="font-weight:500">(수수료·세금 차감 후)</span></div>
+            <div class="v" id="be">73,669<span>원</span></div>
+          </div>
+        </div>
+
+        <div class="split-row">
+          <span class="t">1차 권장 수량</span>
+          <span class="n"><span id="q1">60</span>주 <small><span id="amt1">4,410,000</span>원</small></span>
+        </div>
+        <div class="split-row">
+          <span class="t">2차 권장 수량</span>
+          <span class="n"><span id="q2">60</span>주 <small><span id="amt2">4,410,000</span>원</small></span>
+        </div>
+
+        <div class="tile warn-tile" style="margin-top:4px">
+          <div class="k">손절 시 실제 예상 손실 (수수료·세금 포함)</div>
+          <div class="v"><span id="stopLoss">199,899</span>원</div>
+          <div class="bar"><i id="lossBar"></i></div>
+          <div class="note" id="lossNote">허용 손실(200,000원)의 99.9% — 허용 한도(100%) 안입니다.</div>
+        </div>
+
+        <div class="res-grid" style="margin-top:10px">
+          <div class="tile">
+            <div class="k">예상 왕복 수수료·세금</div>
+            <div class="v"><span id="roundFee">20,286</span>원</div>
+          </div>
+          <div class="tile">
+            <div class="k">손절폭 (1주당)</div>
+            <div class="v"><span id="stopDiff">1,500원</span></div>
+          </div>
+        </div>
+
+        <p class="note">계산식: 1주당 손절 손실(수수료·세금 포함) = (매수가 − 손절가) + 매수가 × 매수 수수료율 + 손절가 × (매도 수수료율 + 거래세율) · 최대 수량 = ROUNDDOWN(허용 손실 ÷ 1주당 손절 손실) · 1차 = ROUNDDOWN(최대 수량 × 1차 비율 ÷ 합계) · 2차 = 최대 수량 − 1차. 미국장은 (허용 손실 ÷ 환율 − 2 × 건당 수수료) ÷ 1주당 손절 손실로 내림합니다. 수수료·세금 기본값은 예시이므로 증권사 실제 요율로 수정하세요.</p>
+      </section>
+
+      <div class="cta">
+        <p>이 기록을 자동으로 쌓고 복기하고 싶다면 →</p>
+        <a class="btn" id="pro-cta" href="https://kmong.com/gig/952622" target="_blank" rel="noopener nofollow">단타 매매일지 &amp; 리스크 시트 · 5,000원</a>
+        <span class="soon">크몽 심사 완료 후 구매 가능 · 6시트 빈양식 + 예시 30건 + PDF 가이드</span>
+      </div>
+    </div>
+  </div>
+
+  <footer class="disclaimer">
+    <b>면책 고지</b>
+    본 도구는 순수 매매 기록·수수료·리스크 계산용이며 투자 조언이나 수익을 보장하지 않습니다. 세율·수수료 기본값은 예시이므로 본인 증권사 기준에 맞게 수정하세요. 계산 결과는 참고 수치이며 실제 정산 금액·세금·환율과 다를 수 있습니다. 투자 손실의 책임은 투자자 본인에게 있습니다.
+  </footer>
+
+  <div class="foot-meta">무료 포지션 사이징 계산기 · 트레이드시트팩토리 · 2026-12</div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var market = "KR";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function raw(id) { return String($(id).value).trim(); }
+  function num(id) {
+    var s = raw(id).replace(/,/g, "");
+    if (s === "") return NaN;
+    return Number(s);
+  }
+  function fmt(v, digits) {
+    if (!isFinite(v)) return "—";
+    var d = (digits === undefined) ? 0 : digits;
+    return Number(v).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function setText(id, txt) { $(id).textContent = txt; }
+
+  function setMarket(m) {
+    market = m;
+    var kr = m === "KR";
+    $("btnKR").classList.toggle("active", kr);
+    $("btnUS").classList.toggle("active", !kr);
+    $("btnKR").setAttribute("aria-pressed", kr ? "true" : "false");
+    $("btnUS").setAttribute("aria-pressed", kr ? "false" : "true");
+    $("feeKR").style.display = kr ? "block" : "none";
+    $("feeUS").style.display = kr ? "none" : "block";
+    $("fxField").style.display = kr ? "none" : "block";
+    var units = document.querySelectorAll(".cur");
+    for (var i = 0; i < units.length; i++) units[i].textContent = kr ? "원" : "$";
+    if (kr) {
+      if (raw("entry") === "132.4" || raw("entry") === "132.40") {
+        $("entry").value = 73500; $("stop").value = 72000; $("target").value = 76000;
+      }
+    } else {
+      if (raw("entry") === "73500") {
+        $("entry").value = 132.4; $("stop").value = 127; $("target").value = 142;
+      }
+    }
+    calc();
+  }
+
+  function showWarning(msg) {
+    var box = $("warnBox");
+    if (msg) {
+      box.textContent = msg;
+      box.classList.add("show");
+    } else {
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+  }
+
+  function clearResults() {
+    var ids = ["maxQty", "allowedLoss", "rr", "be", "q1", "amt1", "q2", "amt2",
+               "stopLoss", "roundFee", "stopDiff"];
+    for (var i = 0; i < ids.length; i++) setText(ids[i], "—");
+    $("maxAmtSub").textContent = "";
+    $("lossNote").textContent = "";
+    $("lossBar").style.width = "0%";
+  }
+
+  // ---- 참고용 손절 % 가격표 (-1% / -2% / -3% / -5%) ----
+  function refStopPrice(entry, pct, isUS) {
+    var v = entry * (1 - pct / 100);
+    return isUS ? Math.round(v * 100) / 100 : Math.round(v);
+  }
+
+  function updateRefStops(entry, isUS) {
+    var valid = isFinite(entry) && entry > 0;
+    var stopVal = num("stop");
+    var btns = document.querySelectorAll(".ref-stop");
+    for (var i = 0; i < btns.length; i++) {
+      var btn = btns[i];
+      var pct = Number(btn.getAttribute("data-pct"));
+      var pxEl = btn.querySelector(".px");
+      var wEl = btn.querySelector(".w");
+      if (!valid) {
+        pxEl.textContent = "—";
+        wEl.textContent = "손절폭 —";
+        btn.classList.remove("active");
+        btn.setAttribute("aria-pressed", "false");
+        continue;
+      }
+      var ref = refStopPrice(entry, pct, isUS);
+      var width = entry - ref;
+      if (isUS) {
+        pxEl.textContent = "$" + fmt(ref, 2);
+        wEl.textContent = "손절폭 $" + fmt(width, 2);
+      } else {
+        pxEl.textContent = fmt(ref, 0) + "원";
+        wEl.textContent = "손절폭 " + fmt(width, 0) + "원";
+      }
+      var active = isFinite(stopVal) && Math.abs(stopVal - ref) < (isUS ? 0.005 : 0.5);
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+  }
+
+  function calc() {
+    var capital = num("capital");
+    var lossPct = num("lossPct");
+    var entry = num("entry");
+    var stop = num("stop");
+    var target = num("target");
+    var r1 = num("r1");
+    var r2 = num("r2");
+    var fxRaw = raw("fx");
+    var fxIn = num("fx");
+    var isUS = market === "US";
+
+    updateRefStops(entry, isUS);
+
+    // ---- 입력 검증 (워크북 4_리스크계산기와 같은 문구) ----
+    var msg = null;
+    if (raw("capital") === "" || !isFinite(capital) || capital <= 0) msg = "운용자금을 0보다 크게 입력하세요";
+    else if (raw("lossPct") === "" || !isFinite(lossPct) || lossPct <= 0) msg = "1회 허용 손실(%)을 0보다 크게 입력하세요";
+    else if (raw("entry") === "" || !isFinite(entry) || entry <= 0) msg = "매수가를 0보다 크게 입력하세요";
+    else if (raw("stop") === "") msg = "손절가를 입력하세요";
+    else if (!isFinite(stop) || stop <= 0) msg = "손절가는 0보다 커야 합니다";
+    else if (stop >= entry) msg = "손절가는 매수가보다 낮아야 합니다";
+    else if (raw("target") === "") msg = "목표가를 입력하세요";
+    else if (!isFinite(target) || target <= 0) msg = "목표가는 0보다 커야 합니다";
+    else if (target <= entry) msg = "목표가는 매수가보다 높아야 합니다";
+    else if (isUS && fxRaw !== "" && (!isFinite(fxIn) || fxIn <= 0)) msg = "환율은 0보다 커야 합니다";
+    else if (raw("r1") === "" || raw("r2") === "") msg = "분할 비율을 입력하세요";
+    else if (r1 < 0 || r2 < 0) msg = "분할 비율은 음수일 수 없습니다";
+    else if ((r1 + r2) <= 0) msg = "분할 비율의 합은 0보다 커야 합니다";
+
+    if (msg) {
+      showWarning(msg);
+      clearResults();
+      return;
+    }
+    showWarning(null);
+
+    // ---- 요율 (화면은 % 단위 → 소수로 변환) ----
+    var buyFee, sellFee, tax, usRate, usPer, usSec;
+    if (isUS) {
+      usRate = num("usRate") / 100;
+      usPer = num("usPer");
+      usSec = num("usSec") / 100;
+      if (!isFinite(usRate) || usRate < 0) usRate = 0;
+      if (!isFinite(usPer) || usPer < 0) usPer = 0;
+      if (!isFinite(usSec) || usSec < 0) usSec = 0;
+    } else {
+      buyFee = num("krBuy") / 100;
+      sellFee = num("krSell") / 100;
+      tax = num("krTax") / 100;
+      if (!isFinite(buyFee) || buyFee < 0) buyFee = 0;
+      if (!isFinite(sellFee) || sellFee < 0) sellFee = 0;
+      if (!isFinite(tax) || tax < 0) tax = 0;
+    }
+
+    var eff = isUS ? ((fxRaw === "" || !isFinite(fxIn)) ? 1380 : fxIn) : 1;
+    var allowed = capital * lossPct / 100;
+    var stopDiff = entry - stop;                 // 현지통화
+    // 1주당 손절 손실 (수수료·세금 포함, 현지통화) — 이 수량이면 손절 시 실제 손실 <= 허용 손실
+    var perShareLoss, maxQty;
+    if (!isUS) {
+      perShareLoss = stopDiff + entry * buyFee + stop * (sellFee + tax);
+      maxQty = Math.floor(allowed / perShareLoss);
+    } else {
+      perShareLoss = stopDiff + entry * usRate + stop * (usRate + usSec);
+      var allowedUsd = allowed / eff;
+      maxQty = Math.floor(Math.max(0, (allowedUsd - 2 * usPer) / perShareLoss));
+    }
+    var perShareRisk = perShareLoss * eff;       // 원 환산 (표시용)
+    var rr = (target - entry) / stopDiff;
+    var q1 = maxQty > 0 ? Math.floor(maxQty * r1 / (r1 + r2)) : 0;
+    var q2 = maxQty - q1;
+    var amt1 = q1 * entry * eff;
+    var amt2 = q2 * entry * eff;
+    var maxAmt = maxQty * entry * eff;
+
+    var be = null, roundFee = null, stopLoss = null;
+    if (maxQty > 0) {
+      if (!isUS) {
+        be = entry * (1 + buyFee) / (1 - sellFee - tax);
+        roundFee = maxQty * entry * (buyFee + sellFee + tax);
+        stopLoss = maxQty * perShareLoss;
+      } else {
+        var denom = maxQty * (1 - usRate - usSec);
+        be = (entry * maxQty * (1 + usRate) + 2 * usPer) / denom;
+        roundFee = (maxQty * entry * usRate + usPer + maxQty * entry * (usRate + usSec) + usPer) * eff;
+        stopLoss = (maxQty * perShareLoss + 2 * usPer) * eff;
+      }
+    } else {
+      roundFee = 0;
+      stopLoss = 0;
+    }
+
+    var unit = isUS ? "$" : "원";
+    var dec = isUS ? 2 : 0;
+    var won = "원";
+
+    setText("maxQty", fmt(maxQty));
+    setText("allowedLoss", fmt(allowed));
+    setText("maxAmtSub", maxQty > 0
+      ? ("최대 매수 금액 " + fmt(maxAmt) + won + " · 1주당 손절 손실 "
+         + (isUS ? ("$" + fmt(perShareLoss, 2) + " (약 " + fmt(perShareRisk) + won + ")") : (fmt(perShareLoss) + won))
+         + " (수수료·세금 포함)")
+      : "허용 손실로 1주도 살 수 없습니다 — 손절폭·수수료가 너무 크거나 자금이 작습니다.");
+    setText("rr", fmt(rr, 2) + " : 1");
+
+    if (be === null || !isFinite(be)) {
+      setText("be", "—");
+    } else {
+      $("be").innerHTML = isUS
+        ? ("$" + fmt(be, 2))
+        : (fmt(be, 0) + "<span style='font-size:12px;font-weight:600;color:var(--muted);margin-left:2px'>원</span>");
+    }
+
+    setText("q1", fmt(q1));
+    setText("amt1", fmt(amt1));
+    setText("q2", fmt(q2));
+    setText("amt2", fmt(amt2));
+    setText("stopDiff", isUS ? ("$" + fmt(stopDiff, 2)) : (fmt(stopDiff, 0) + "원"));
+
+    if (stopLoss === null || !isFinite(stopLoss)) {
+      setText("stopLoss", "—");
+      $("lossNote").textContent = "";
+      $("lossBar").style.width = "0%";
+    } else {
+      setText("stopLoss", fmt(stopLoss));
+      var ratio = stopLoss / allowed;
+      setText("roundFee", fmt(roundFee));
+      $("lossBar").style.width = Math.min(ratio * 100, 200) / 2 + "%";
+      $("lossNote").textContent = "허용 손실(" + fmt(allowed) + "원)의 " + fmt(ratio * 100, 1) + "%"
+        + (ratio > 1 ? " — 입력값을 확인하세요." : " — 허용 한도(100%) 안입니다.");
+    }
+  }
+
+  // ---- 이벤트 바인딩 ----
+  $("btnKR").addEventListener("click", function () { setMarket("KR"); });
+  $("btnUS").addEventListener("click", function () { setMarket("US"); });
+
+  var inputs = document.querySelectorAll("input");
+  for (var i = 0; i < inputs.length; i++) {
+    inputs[i].addEventListener("input", calc);
+    inputs[i].addEventListener("change", calc);
+  }
+
+  // 참고용 손절 % 버튼: 탭하면 손절가 입력 칸에 값을 넣고 즉시 재계산
+  var refBtns = document.querySelectorAll(".ref-stop");
+  for (var j = 0; j < refBtns.length; j++) {
+    refBtns[j].addEventListener("click", function () {
+      var entry = num("entry");
+      if (!isFinite(entry) || entry <= 0) { calc(); return; }
+      var pct = Number(this.getAttribute("data-pct"));
+      var isUS = market === "US";
+      var ref = refStopPrice(entry, pct, isUS);
+      $("stop").value = isUS ? ref.toFixed(2) : String(ref);
+      calc();
+    });
+  }
+
+  // CTA: 크몽 상품 링크(https://kmong.com/gig/952622) 연결됨. href가 "#"일 때만 이동을 막습니다.
+  $("pro-cta").addEventListener("click", function (e) {
+    if (this.getAttribute("href") === "#") e.preventDefault();
+  });
+
+  setMarket("KR");
+  calc();
+})();
+</script>
+</body>
+</html>
