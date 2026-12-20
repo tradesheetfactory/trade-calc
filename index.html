@@ -404,7 +404,8 @@
 
         <div class="share-box">
           <button type="button" class="share-btn" id="shareBtn" aria-label="계산 결과 요약 복사">결과 복사</button>
-          <p class="share-note" id="shareNote">최대 매수 수량·손익분기·손절 손실 요약을 복사해 카페·단체방에 붙여넣을 수 있어요. (투자 조언 아님)</p>
+          <button type="button" class="share-btn" id="imgBtn" aria-label="계산 결과 카드 이미지 저장">결과 이미지 저장</button>
+          <p class="share-note" id="shareNote">최대 매수 수량·손익분기·손절 손실 요약을 복사하거나 결과 카드 이미지(PNG)로 저장해 카페·단체방에 붙여넣을 수 있어요. (투자 조언 아님)</p>
         </div>
 
         <p class="note">계산식: 1주당 손절 손실(수수료·세금 포함) = (매수가 − 손절가) + 매수가 × 매수 수수료율 + 손절가 × (매도 수수료율 + 거래세율) · 최대 수량 = ROUNDDOWN(허용 손실 ÷ 1주당 손절 손실) · 1차 = ROUNDDOWN(최대 수량 × 1차 비율 ÷ 합계) · 2차 = 최대 수량 − 1차. 미국장은 (허용 손실 ÷ 환율 − 2 × 건당 수수료) ÷ 1주당 손절 손실로 내림합니다. 수수료·세금 기본값은 예시이므로 증권사 실제 요율로 수정하세요.</p>
@@ -416,7 +417,7 @@
         <span class="soon">크몽 심사 완료 후 구매 가능 · 6시트 빈양식 + 예시 30건 + PDF 가이드</span>
       </div>
 
-      <p class="cross-link">물타기 후 평단가·본전가가 궁금하다면? <a href="https://tradesheetfactory.github.io/trade-calc/water/">주식 물타기·평단가 계산기 →</a></p>
+      <p class="cross-link">물타기 후 평단가·본전가가 궁금하다면? <a href="https://tradesheetfactory.github.io/trade-calc/water/">주식 물타기·평단가 계산기 →</a> · <a href="https://tradesheetfactory.github.io/trade-calc/liq-calc/">코인 선물 청산가·레버리지 계산기 →</a></p>
     </div>
   </div>
 
@@ -434,6 +435,7 @@
 
   var market = "KR";
   var shareText = "";
+  var card = null;
   var $ = function (id) { return document.getElementById(id); };
 
   function raw(id) { return String($(id).value).trim(); }
@@ -492,7 +494,9 @@
     $("lossNote").textContent = "";
     $("lossBar").style.width = "0%";
     shareText = "";
+    card = null;
     if ($("shareBtn")) $("shareBtn").disabled = true;
+    if ($("imgBtn")) $("imgBtn").disabled = true;
   }
 
   // ---- 참고용 손절 % 가격표 (-1% / -2% / -3% / -5%) ----
@@ -678,10 +682,28 @@
         + "→ 최대 매수 " + fmt(maxQty) + "주 (1차 " + fmt(q1) + "주 / 2차 " + fmt(q2) + "주)\n"
         + "→ 거래 비용·세금 포함 손익분기 " + beShare + " · 손절 시 예상 손실 " + fmt(stopLoss) + "원\n"
         + "무료로 계산해 보기: https://tradesheetfactory.github.io/trade-calc/";
+      card = {
+        title: "포지션 사이징 계산기",
+        subtitle: mktLabel + " · 매수가 " + pxTxt(entry) + " · 손절가 " + pxTxt(stop) + " · 목표가 " + pxTxt(target),
+        heroLabel: "최대 매수 가능 수량",
+        heroValue: fmt(maxQty) + "주",
+        heroSub: "1회 허용 손실 " + fmt(allowed) + "원 · 1주당 손절 손실 "
+          + (isUS ? ("$" + fmt(perShareLoss, 2)) : (fmt(perShareLoss) + "원")) + " (수수료·세금 포함)",
+        tiles: [
+          { k: "예상 손익비 (R:R)", v: fmt(rr, 2) + " : 1" },
+          { k: "손익분기 가격 (수수료·세금 차감 후)", v: beShare },
+          { k: "1차 / 2차 권장 수량", v: fmt(q1) + "주 / " + fmt(q2) + "주" },
+          { k: "손절 시 예상 손실 (수수료·세금 포함)", v: fmt(stopLoss) + "원" }
+        ],
+        url: "tradesheetfactory.github.io/trade-calc/",
+        disclaimer: "참고용 계산 결과 · 투자 조언 아님 · 수익을 보장하지 않습니다"
+      };
     } else {
       shareText = "";
+      card = null;
     }
     if ($("shareBtn")) $("shareBtn").disabled = !shareText;
+    if ($("imgBtn")) $("imgBtn").disabled = !card;
   }
 
   function fallbackCopy(text) {
@@ -722,6 +744,161 @@
     }
   }
 
+  function flashLabel(btn, txt) {
+    if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+    var orig = btn.getAttribute("data-label");
+    btn.textContent = txt;
+    btn.classList.add("copied");
+    if (btn._t) clearTimeout(btn._t);
+    btn._t = setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove("copied");
+    }, 1600);
+  }
+
+  // ---- 결과 카드 이미지 저장 (HTML5 Canvas · 외부 라이브러리 없음) ----
+  var CARD_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif';
+
+  function cardRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function cardFitSize(ctx, text, maxSize, maxW, weight) {
+    var s = maxSize;
+    while (s > 14) {
+      ctx.font = weight + " " + s + "px " + CARD_FONT;
+      if (ctx.measureText(text).width <= maxW) break;
+      s -= 2;
+    }
+    return s;
+  }
+
+  function buildCardCanvas(c) {
+    var W = 1080, H = 960;
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0B1830");
+    g.addColorStop(1, "#050B18");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(246,196,83,.30)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(W - 30, 20, 150, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(94,234,212,.24)";
+    ctx.beginPath(); ctx.arc(20, H - 20, 170, 0, Math.PI * 2); ctx.stroke();
+
+    var pad = 64, maxW = W - pad * 2;
+    ctx.textBaseline = "top";
+
+    // badge pill
+    var badge = "무료 웹 계산기 · 트레이드시트팩토리";
+    ctx.font = "700 24px " + CARD_FONT;
+    var bw = ctx.measureText(badge).width + 44;
+    ctx.fillStyle = "#112140";
+    cardRoundRect(ctx, pad, 56, bw, 46, 23);
+    ctx.fill();
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#FDE68A";
+    ctx.fillText(badge, pad + 22, 68);
+
+    // title
+    var ts = cardFitSize(ctx, c.title, 52, maxW, "800");
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillText(c.title, pad, 128);
+
+    // subtitle
+    var ss = cardFitSize(ctx, c.subtitle, 27, maxW, "600");
+    ctx.fillStyle = "#5EEAD4";
+    ctx.fillText(c.subtitle, pad, 198);
+
+    // hero box
+    var hy = 268, hh = 206;
+    ctx.fillStyle = "#112140";
+    cardRoundRect(ctx, pad, hy, maxW, hh, 24);
+    ctx.fill();
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "700 26px " + CARD_FONT;
+    ctx.fillText(c.heroLabel, pad + 36, hy + 26);
+    var hs = cardFitSize(ctx, c.heroValue, 70, maxW - 72, "800");
+    ctx.fillStyle = "#F6C453";
+    ctx.fillText(c.heroValue, pad + 36, hy + 66);
+    var hsub = cardFitSize(ctx, c.heroSub, 26, maxW - 72, "600");
+    ctx.fillStyle = "#5EEAD4";
+    ctx.fillText(c.heroSub, pad + 36, hy + 154);
+
+    // tiles (2 x 2)
+    var gap = 20, tw = (maxW - gap) / 2, th = 124, ty0 = 498;
+    for (var i = 0; i < c.tiles.length && i < 4; i++) {
+      var tx = pad + (i % 2) * (tw + gap);
+      var ty = ty0 + Math.floor(i / 2) * (th + gap);
+      ctx.fillStyle = "#112140";
+      cardRoundRect(ctx, tx, ty, tw, th, 20);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(45,212,191,.40)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      var ks = cardFitSize(ctx, c.tiles[i].k, 22, tw - 52, "600");
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "600 " + ks + "px " + CARD_FONT;
+      ctx.fillText(c.tiles[i].k, tx + 26, ty + 22);
+      var vs = cardFitSize(ctx, c.tiles[i].v, 34, tw - 52, "800");
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 " + vs + "px " + CARD_FONT;
+      ctx.fillText(c.tiles[i].v, tx + 26, ty + 62);
+    }
+
+    // footer divider + url + disclaimer
+    var divY = 832;
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad, divY); ctx.lineTo(W - pad, divY); ctx.stroke();
+    var us = cardFitSize(ctx, c.url, 27, maxW, "700");
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "700 " + us + "px " + CARD_FONT;
+    ctx.fillText(c.url, pad, 852);
+    var ds = cardFitSize(ctx, c.disclaimer, 22, maxW, "600");
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "600 " + ds + "px " + CARD_FONT;
+    ctx.fillText(c.disclaimer, pad, 896);
+    return cv;
+  }
+
+  function downloadCanvas(cv, filename) {
+    function trigger(url, revoke) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (revoke) setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (blob) trigger(URL.createObjectURL(blob), true);
+        else trigger(cv.toDataURL("image/png"), false);
+      }, "image/png");
+    } else {
+      trigger(cv.toDataURL("image/png"), false);
+    }
+  }
+
   // ---- 이벤트 바인딩 ----
   $("btnKR").addEventListener("click", function () { setMarket("KR"); });
   $("btnUS").addEventListener("click", function () { setMarket("US"); });
@@ -751,6 +928,21 @@
     shareBtn.addEventListener("click", function () {
       if (!shareText) return;
       copyText(shareText, shareBtn);
+    });
+  }
+
+  var imgBtn = $("imgBtn");
+  if (imgBtn) {
+    imgBtn.addEventListener("click", function () {
+      if (!card) return;
+      try {
+        var cv = buildCardCanvas(card);
+        if (!cv) { flashLabel(imgBtn, "이미지 저장 실패"); return; }
+        downloadCanvas(cv, "tradesheet-calc-position.png");
+        flashLabel(imgBtn, "이미지 저장 ✓");
+      } catch (e) {
+        flashLabel(imgBtn, "이미지 저장 실패");
+      }
     });
   }
 
