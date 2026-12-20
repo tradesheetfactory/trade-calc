@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>주식 물타기·평단가 계산기 (무료) — 새 평단가·본전가 자동 계산</title>
+<meta name="description" content="보유 종목을 추가 매수(물타기)했을 때의 새 평단가와 거래 비용·세금까지 포함한 본전가, 본전까지 필요한 상승률을 바로 계산하는 무료 웹 계산기. 국내주식·미국주식 지원.">
+<link rel="canonical" href="https://tradesheetfactory.github.io/trade-calc/water/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="트레이드시트팩토리">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="주식 물타기·평단가 계산기 (무료)">
+<meta property="og:description" content="보유 종목을 추가 매수(물타기)했을 때의 새 평단가와 거래 비용·세금까지 포함한 본전가, 본전까지 필요한 상승률을 바로 계산하는 무료 웹 계산기. 국내주식·미국주식 지원.">
+<meta property="og:url" content="https://tradesheetfactory.github.io/trade-calc/water/">
+<meta property="og:image" content="https://tradesheetfactory.github.io/trade-calc/water/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="주식 물타기·평단가 계산기 — 트레이드시트팩토리">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="주식 물타기·평단가 계산기 (무료)">
+<meta name="twitter:description" content="보유 종목을 추가 매수(물타기)했을 때의 새 평단가와 거래 비용·세금까지 포함한 본전가, 본전까지 필요한 상승률을 바로 계산하는 무료 웹 계산기. 국내주식·미국주식 지원.">
+<meta name="twitter:image" content="https://tradesheetfactory.github.io/trade-calc/water/og-image.png">
+<meta name="twitter:image:alt" content="주식 물타기·평단가 계산기 — 트레이드시트팩토리">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "주식 물타기·평단가 계산기",
+  "url": "https://tradesheetfactory.github.io/trade-calc/water/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+  "description": "보유 종목을 추가 매수(물타기)했을 때의 새 평단가와 거래 비용·세금까지 포함한 본전가, 본전까지 필요한 상승률을 바로 계산하는 무료 웹 계산기. 국내주식·미국주식 지원.",
+  "provider": {"@type": "Organization", "name": "트레이드시트팩토리"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "물타기 평단가는 어떻게 계산하나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "기존 보유 수량에 현재 평단가를 곱한 금액에 추가 매수 금액(추가 매수가 × 추가 수량)을 더한 뒤, 기존 보유 수량과 추가 수량을 합한 수로 나누면 새 평단가가 나옵니다."}
+    },
+    {
+      "@type": "Question",
+      "name": "거래 비용·세금 포함 본전가는 무엇인가요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "물타기 후 수량을 모두 팔 때 거래 비용·세금을 빼고도 원금이 되는 1주당 가격입니다. 국내주식은 거래세와 매매 거래 비용을, 미국주식은 비율 거래 비용·건당 거래 비용·SEC Fee를 반영합니다."}
+    },
+    {
+      "@type": "Question",
+      "name": "미국주식 물타기도 계산되나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "네. 시장을 미국주식(US · 달러)으로 바꾸면 달러 기준으로 평단가와 본전가를 계산합니다. SEC Fee와 건당 거래 비용도 반영합니다."}
+    },
+    {
+      "@type": "Question",
+      "name": "물타기를 권장하는 도구인가요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 이 도구는 입력한 숫자로 새 평단가와 본전가를 계산해 보여 주는 참고용 도구이며, 매매 판단이나 물타기를 권장하지 않습니다. 투자 조언이 아닙니다."}
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#F8FAFC; --card:#FFFFFF; --text:#111827; --muted:#6B7280; --line:#D1D5DB;
+    --accent:#2563EB; --accent-dark:#1D4ED8; --navy:#1E3A8A;
+    --yellow:#FFF9DB; --grey:#F3F4F6; --red:#FEE2E2; --red-t:#991B1B;
+    --green:#DCFCE7; --green-t:#166534; --blue-l:#EFF6FF;
+    --radius:16px; --shadow:0 6px 24px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55; font-size:16px;
+  }
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header.hero{
+    background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 60%,#1E3A8A 100%);
+    color:#fff;border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  header.hero .badge{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  header.hero h1{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);line-height:1.25;word-break:keep-all}
+  header.hero p{margin:0;color:#DBEAFE;font-size:14px;word-break:keep-all}
+  .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid #E5E7EB;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+  }
+  .card h2{
+    font-size:15px;margin:0 0 12px;color:var(--navy);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:7px;background:var(--blue-l);
+    color:var(--accent);font-size:12px;font-weight:800;
+  }
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  .field .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);
+    background:var(--yellow);font-size:16px;font-weight:700;color:var(--text);
+    outline:none;transition:border-color .15s, box-shadow .15s;
+    appearance:none;-webkit-appearance:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .field input::placeholder{color:#9CA3AF;font-weight:500}
+  .field.unit{position:relative}
+  .field.unit .u{position:absolute;right:12px;bottom:11px;font-size:13px;color:var(--muted);font-weight:600;pointer-events:none}
+  .field.unit input{padding-right:42px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}.grid3 .span-all{grid-column:1/-1}}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    padding:11px 10px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted);
+    transition:all .15s;font-family:inherit;word-break:keep-all;
+  }
+  .seg button.active{background:var(--blue-l);border-color:var(--accent);color:var(--accent-dark);box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  details.fees{border-top:1px dashed #E5E7EB;margin-top:6px;padding-top:10px}
+  details.fees summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  details.fees summary::-webkit-details-marker{display:none}
+  details.fees summary::after{content:"펼치기 ▾";font-size:12px;color:var(--muted);font-weight:600;flex:none}
+  details.fees[open] summary::after{content:"접기 ▴"}
+  details.fees .grid3{margin-top:10px}
+  details.fees input{background:var(--grey);font-size:14px;padding:9px 10px}
+  details.fees label{font-size:12px;font-weight:600;color:#374151}
+  .warn{
+    display:none;background:var(--red);border:1px solid #FCA5A5;color:var(--red-t);
+    border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:12px;
+    word-break:keep-all;
+  }
+  .warn.show{display:block}
+  .result-hero{
+    background:linear-gradient(135deg,#EFF6FF,#DBEAFE);
+    border:1px solid #BFDBFE;border-radius:14px;padding:14px 16px;margin-bottom:12px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .result-hero .label{font-size:13px;font-weight:700;color:var(--navy)}
+  .result-hero .big{font-size:clamp(28px,4.6vw,38px);font-weight:900;color:var(--accent-dark);letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .result-hero .big small{font-size:15px;font-weight:700;margin-left:2px}
+  .result-hero .sub{font-size:12px;color:var(--muted);width:100%}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media (max-width:420px){.res-grid{grid-template-columns:1fr}}
+  .tile{background:var(--grey);border:1px solid #E5E7EB;border-radius:12px;padding:11px 12px}
+  .tile .k{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px;word-break:keep-all}
+  .tile .v{font-size:17px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;word-break:keep-all}
+  .tile .v small{font-size:12px;font-weight:600;color:var(--muted);margin-left:2px}
+  .tile.hi-tile{background:var(--blue-l);border-color:#BFDBFE}
+  .tile.hi-tile .v{color:var(--accent-dark)}
+  .subhead{font-size:13.5px;margin:14px 0 8px;color:var(--navy);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;word-break:keep-all}
+  .subhead .hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  table.cmp th,table.cmp td{padding:8px 6px;border-bottom:1px solid #E5E7EB;text-align:right;white-space:nowrap}
+  table.cmp thead th{font-size:11.5px;color:var(--muted);font-weight:700}
+  table.cmp th:first-child,table.cmp td:first-child{text-align:left;white-space:normal;font-weight:700;color:#374151}
+  table.cmp thead th:first-child{font-weight:700;color:var(--muted)}
+  table.cmp td.diff{font-weight:700;color:var(--navy)}
+  @media (max-width:420px){table.cmp th,table.cmp td{padding:7px 4px;font-size:11.5px}}
+  .ref-box{margin-top:12px;border-top:1px dashed #E5E7EB;padding-top:10px}
+  .ref-title{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--navy);display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap;word-break:keep-all}
+  .ref-title .hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+  .ref-grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .ref-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 6px;border-radius:11px;border:1.5px solid var(--line);background:#fff;word-break:keep-all}
+  .ref-cell .pct{font-size:12px;font-weight:800;color:var(--red-t);background:var(--red);border-radius:999px;padding:1px 9px;line-height:1.45}
+  .ref-cell .px{font-size:13px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+  .ref-cell .val{font-size:12px;font-weight:700;color:var(--red-t);font-variant-numeric:tabular-nums}
+  .ref-note{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.5;word-break:keep-all}
+  .share-box{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .share-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 14px;border-radius:11px;border:1.5px solid var(--accent);
+    background:var(--blue-l);color:var(--accent-dark);font-family:inherit;
+    font-size:13.5px;font-weight:800;cursor:pointer;transition:all .15s;word-break:keep-all;
+  }
+  .share-btn:hover{background:#DBEAFE}
+  .share-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .share-btn.copied{background:var(--green);border-color:#86EFAC;color:var(--green-t)}
+  .share-btn:disabled{opacity:.45;cursor:not-allowed}
+  .share-note{font-size:11.5px;color:var(--muted);margin:0;word-break:keep-all}
+  .note{font-size:12px;color:var(--muted);margin:8px 0 0;word-break:keep-all}
+  .cta{
+    margin-top:8px;background:linear-gradient(135deg,#111827,#1F2937);color:#fff;
+    border-radius:18px;padding:22px 16px;text-align:center;box-shadow:var(--shadow);
+    word-break:keep-all;
+  }
+  .cta p{margin:0 0 10px;font-size:14px;color:#E5E7EB;word-break:keep-all}
+  .cta a.btn, #pro-cta{
+    display:inline-block;max-width:100%;background:#FACC15;color:#111827;text-decoration:none;
+    font-weight:900;font-size:clamp(14px,3.9vw,16px);line-height:1.35;padding:13px 18px;border-radius:12px;
+    box-shadow:0 4px 0 #B45309;transition:transform .1s;
+    word-break:keep-all;
+  }
+  .cta a.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #B45309}
+  .cta .soon{display:block;margin-top:9px;font-size:12px;line-height:1.55;color:#9CA3AF;word-break:keep-all}
+  .cross-link{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);word-break:keep-all}
+  .cross-link a{color:var(--accent-dark);font-weight:700}
+  .faq h2{margin-bottom:6px}
+  .faq details{border-top:1px solid #E5E7EB;padding:10px 0}
+  .faq details:first-of-type{border-top:0}
+  .faq summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--navy);list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;word-break:keep-all}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-size:18px;line-height:1;color:var(--muted);flex:none}
+  .faq details[open] summary::after{content:"−"}
+  .faq details p{margin:8px 0 0;font-size:13px;color:#374151;word-break:keep-all}
+  footer.disclaimer{
+    margin-top:20px;background:var(--red);border:1px solid #FCA5A5;border-radius:14px;
+    padding:14px 16px;font-size:12.5px;color:var(--red-t);line-height:1.6;word-break:keep-all;
+  }
+  footer.disclaimer b{display:block;margin-bottom:4px;font-size:13px}
+  .foot-meta{margin-top:14px;font-size:12px;color:var(--muted);text-align:center;word-break:keep-all}
+  .foot-meta a{color:var(--accent-dark);font-weight:700}
+  @media (prefers-color-scheme: dark){
+    /* 입력 대비를 위해 다크모드에서도 밝은 카드 유지(인쇄/스크린샷 대비) */
+    body{background:#F1F5F9}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge">무료 도구 · 회원가입 없음 · 설치 없음</div>
+    <h1>주식 물타기·평단가 계산기</h1>
+    <p>보유 수량·평단가와 <b>추가 매수 가격·수량</b>만 넣으면 <b>새 평단가</b>, <b>거래 비용·세금까지 포함한 본전가</b>, <b>본전까지 필요한 상승률</b>이 바로 나옵니다. 국내주식·미국주식 지원.</p>
+  </header>
+
+  <div class="layout">
+    <!-- 왼쪽: 입력 -->
+    <div>
+      <section class="card" aria-labelledby="sec1">
+        <h2 id="sec1"><span class="num">1</span>현재 보유 종목</h2>
+        <div class="field">
+          <label>시장</label>
+          <div class="seg" role="group" aria-label="시장 선택">
+            <button type="button" id="btnKR" class="active" aria-pressed="true">국내주식 (KR · 원)</button>
+            <button type="button" id="btnUS" aria-pressed="false">미국주식 (US · 달러)</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field unit">
+            <label for="curQty">현재 보유 수량</label>
+            <input id="curQty" type="number" inputmode="numeric" min="1" step="1" value="60">
+            <span class="u">주</span>
+          </div>
+          <div class="field unit">
+            <label for="curAvg">현재 평단가</label>
+            <input id="curAvg" type="number" inputmode="decimal" min="0" step="any" value="73500">
+            <span class="u cur">원</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="sec2">
+        <h2 id="sec2"><span class="num">2</span>추가 매수 (물타기)</h2>
+        <div class="grid2">
+          <div class="field unit">
+            <label for="addPrice">추가 매수가</label>
+            <input id="addPrice" type="number" inputmode="decimal" min="0" step="any" value="72000">
+            <span class="u cur">원</span>
+          </div>
+          <div class="field unit" id="qtyField">
+            <label for="addQty">추가 매수 수량</label>
+            <input id="addQty" type="number" inputmode="numeric" min="1" step="1" value="60">
+            <span class="u">주</span>
+          </div>
+          <div class="field unit" id="amtField" style="display:none">
+            <label for="addAmt">추가 매수 금액</label>
+            <input id="addAmt" type="number" inputmode="decimal" min="0" step="10000" value="4320000">
+            <span class="u cur">원</span>
+          </div>
+        </div>
+        <div class="field">
+          <label>추가 매수 입력 방식</label>
+          <div class="seg" role="group" aria-label="추가 매수 입력 방식">
+            <button type="button" id="btnModeQty" class="active" aria-pressed="true">수량으로 입력</button>
+            <button type="button" id="btnModeAmt" aria-pressed="false">금액으로 입력</button>
+          </div>
+        </div>
+        <p class="note">금액으로 입력하면 추가 매수가로 나눠 1주 단위로 내림 계산합니다.</p>
+      </section>
+
+      <section class="card" aria-labelledby="sec3">
+        <h2 id="sec3"><span class="num">3</span>현재가 · 거래 비용·세금 <span style="font-weight:500;font-size:12px;color:var(--muted)">(선택)</span></h2>
+        <div class="field unit">
+          <label for="curPrice">현재가 <span class="hint">비우면 본전까지 필요한 상승률은 생략</span></label>
+          <input id="curPrice" type="number" inputmode="decimal" min="0" step="any" placeholder="예: 72500">
+          <span class="u cur">원</span>
+        </div>
+        <div class="field" id="fxField" style="display:none">
+          <label for="fx">현재 환율 <span class="hint">KRW/USD · 비우면 1,380 적용</span></label>
+          <div class="unit" style="position:relative">
+            <input id="fx" type="number" inputmode="decimal" min="0" step="0.01" placeholder="1380" value="1380">
+          </div>
+        </div>
+
+        <details class="fees" id="feeBox">
+          <summary>거래 비용·세금 기본값 (증권사에 맞게 수정)</summary>
+
+          <div id="feeKR">
+            <div class="grid3">
+              <div class="field unit">
+                <label for="krBuy">국장 매수 거래 비용률</label>
+                <input id="krBuy" type="number" inputmode="decimal" min="0" step="0.001" value="0.015">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="krSell">국장 매도 거래 비용률</label>
+                <input id="krSell" type="number" inputmode="decimal" min="0" step="0.001" value="0.015">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="krTax">국장 거래세율</label>
+                <input id="krTax" type="number" inputmode="decimal" min="0" step="0.01" value="0.20">
+                <span class="u">%</span>
+              </div>
+            </div>
+            <p class="note">예시값입니다. 거래세는 매도 대금에만 부과됩니다.</p>
+          </div>
+
+          <div id="feeUS" style="display:none">
+            <div class="grid3">
+              <div class="field unit">
+                <label for="usRate">미장 비율 거래 비용률</label>
+                <input id="usRate" type="number" inputmode="decimal" min="0" step="0.01" value="0.25">
+                <span class="u">%</span>
+              </div>
+              <div class="field unit">
+                <label for="usPer">미장 건당 거래 비용</label>
+                <input id="usPer" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+                <span class="u">$</span>
+              </div>
+              <div class="field unit">
+                <label for="usSec">SEC Fee</label>
+                <input id="usSec" type="number" inputmode="decimal" min="0" step="0.00001" value="0.00206">
+                <span class="u">%</span>
+              </div>
+            </div>
+            <p class="note">예시값입니다. SEC Fee는 매도 대금에만 부과됩니다.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 결과 -->
+    <div>
+      <section class="card" aria-labelledby="sec4" aria-live="polite">
+        <h2 id="sec4"><span class="num">4</span>계산 결과</h2>
+        <div class="warn" id="warnBox" role="alert"></div>
+
+        <div class="result-hero">
+          <div>
+            <div class="label">새 평단가</div>
+            <div class="big" id="newAvg">72,750원</div>
+          </div>
+          <div style="text-align:right">
+            <div class="label">평단가 변화</div>
+            <div style="font-size:15px;font-weight:800;color:var(--navy)" id="avgChange">-750원 (-1.02%)</div>
+          </div>
+          <div class="sub" id="avgSub">기존 73,500원 → 새 평단가 72,750원 · 총 120주</div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile hi-tile">
+            <div class="k">거래 비용·세금 포함 본전가</div>
+            <div class="v" id="breakeven">72,918원</div>
+          </div>
+          <div class="tile">
+            <div class="k">본전까지 필요한 상승률 <span style="font-weight:500">(현재가 기준)</span></div>
+            <div class="v" id="needRise">—</div>
+          </div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile">
+            <div class="k">새 보유 수량</div>
+            <div class="v" id="totalQty">120주</div>
+          </div>
+          <div class="tile">
+            <div class="k">추가 투입금</div>
+            <div class="v" id="addAmount">4,320,000원</div>
+          </div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile">
+            <div class="k">총 투자금 (기존 + 추가)</div>
+            <div class="v" id="totalInvest">8,730,000원</div>
+          </div>
+          <div class="tile">
+            <div class="k">추가 매수 거래 비용·세금 <span style="font-weight:500">(매수 1회)</span></div>
+            <div class="v" id="addFee">648원</div>
+          </div>
+        </div>
+
+        <h3 class="subhead">물타기 전 / 후 비교</h3>
+        <table class="cmp">
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">물타기 전</th><th scope="col">물타기 후</th><th scope="col">변화</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">평단가</th><td id="cmpAvgBefore">73,500원</td><td id="cmpAvgAfter">72,750원</td><td class="diff" id="cmpAvgDiff">-750원 (-1.02%)</td></tr>
+            <tr><th scope="row">본전가 (거래 비용·세금 포함)</th><td id="cmpBeBefore">73,669원</td><td id="cmpBeAfter">72,918원</td><td class="diff" id="cmpBeDiff">-752원 (-1.02%)</td></tr>
+            <tr><th scope="row">총 투자금</th><td id="cmpInvBefore">4,410,000원</td><td id="cmpInvAfter">8,730,000원</td><td class="diff" id="cmpInvDiff">+4,320,000원 (+97.96%)</td></tr>
+            <tr><th scope="row">보유 수량</th><td id="cmpQtyBefore">60주</td><td id="cmpQtyAfter">120주</td><td class="diff" id="cmpQtyDiff">+60주 (+100.00%)</td></tr>
+          </tbody>
+        </table>
+
+        <div class="ref-box">
+          <p class="ref-title">참고용 평가손익 <span class="hint">새 평단가 대비 -5% / -10% / -15%일 때 · 거래 비용·세금 제외</span></p>
+          <div class="ref-grid3" role="group" aria-label="참고용 평가손익">
+            <div class="ref-cell">
+              <span class="pct">-5%</span>
+              <span class="px" id="refPx5">69,113원</span>
+              <span class="val" id="refVal5">-436,500원</span>
+            </div>
+            <div class="ref-cell">
+              <span class="pct">-10%</span>
+              <span class="px" id="refPx10">65,475원</span>
+              <span class="val" id="refVal10">-873,000원</span>
+            </div>
+            <div class="ref-cell">
+              <span class="pct">-15%</span>
+              <span class="px" id="refPx15">61,838원</span>
+              <span class="val" id="refVal15">-1,309,500원</span>
+            </div>
+          </div>
+          <p class="ref-note">※ 단순 비율 참고 계산이며 투자 조언이 아닙니다. 물타기·추가 매수를 권장하는 도구가 아닙니다.</p>
+        </div>
+
+        <div class="share-box">
+          <button type="button" class="share-btn" id="shareBtn" aria-label="계산 결과 요약 복사">결과 복사</button>
+          <p class="share-note" id="shareNote">새 평단가·본전가 요약을 복사해 카페·단체방에 붙여넣을 수 있어요. (투자 조언 아님)</p>
+        </div>
+
+        <p class="note">계산식: 새 평단가 = (기존 보유 수량 × 현재 평단가 + 추가 수량 × 추가 매수가) ÷ (보유 수량 + 추가 수량) · 국내주식 본전가 = (기존 + 추가 매입금액) × (1 + 매수 거래 비용률) ÷ ((보유 + 추가 수량) × (1 − 매도 거래 비용률 − 거래세율)) · 미국주식 본전가 = ((보유 + 추가 수량) × 새 평단가 × (1 + 비율 거래 비용률) + 건당 거래 비용 2회) ÷ ((보유 + 추가 수량) × (1 − 비율 거래 비용률 − SEC Fee)). 거래 비용·세금 기본값은 예시이므로 증권사 실제 요율로 수정하세요. 기존 보유분의 매수 거래 비용은 매수 거래 비용률로 근사해 포함합니다.</p>
+      </section>
+
+      <div class="cta">
+        <p>이 기록을 자동으로 쌓고 복기하고 싶다면 →</p>
+        <a class="btn" id="pro-cta" href="https://kmong.com/gig/952622" target="_blank" rel="noopener nofollow">단타 매매일지 &amp; 리스크 시트 · 5,000원</a>
+        <span class="soon">크몽 심사 완료 후 구매 가능 · 6시트 빈양식 + 예시 30건 + PDF 가이드</span>
+      </div>
+
+      <p class="cross-link">매수 전 최대 수량·손절가도 계산해 보세요 → <a href="https://tradesheetfactory.github.io/trade-calc/">무료 포지션 사이징 계산기</a></p>
+    </div>
+  </div>
+
+  <section class="card faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle"><span class="num">?</span>자주 묻는 질문</h2>
+    <details>
+      <summary>물타기 평단가는 어떻게 계산하나요?</summary>
+      <p>기존 보유 수량에 현재 평단가를 곱한 금액에 추가 매수 금액(추가 매수가 × 추가 수량)을 더한 뒤, 기존 보유 수량과 추가 수량을 합한 수로 나누면 새 평단가가 나옵니다.</p>
+    </details>
+    <details>
+      <summary>거래 비용·세금 포함 본전가는 무엇인가요?</summary>
+      <p>물타기 후 수량을 모두 팔 때 거래 비용·세금을 빼고도 원금이 되는 1주당 가격입니다. 국내주식은 거래세와 매매 거래 비용을, 미국주식은 비율 거래 비용·건당 거래 비용·SEC Fee를 반영합니다.</p>
+    </details>
+    <details>
+      <summary>미국주식 물타기도 계산되나요?</summary>
+      <p>네. 시장을 미국주식(US · 달러)으로 바꾸면 달러 기준으로 평단가와 본전가를 계산합니다. SEC Fee와 건당 거래 비용도 반영합니다.</p>
+    </details>
+    <details>
+      <summary>물타기를 권장하는 도구인가요?</summary>
+      <p>아닙니다. 이 도구는 입력한 숫자로 새 평단가와 본전가를 계산해 보여 주는 참고용 도구이며, 매매 판단이나 물타기를 권장하지 않습니다. 투자 조언이 아닙니다.</p>
+    </details>
+  </section>
+
+  <footer class="disclaimer">
+    <b>면책 고지</b>
+    본 도구는 순수 매매 기록·거래 비용·평단가 계산용이며 투자 조언이나 수익을 보장하지 않습니다. 거래 비용·세율 기본값은 예시이므로 본인 증권사 기준에 맞게 수정하세요. 계산 결과는 참고 수치이며 실제 정산 금액·세금·환율과 다를 수 있습니다. 물타기·추가 매수를 권장하지 않으며 투자 손실의 책임은 투자자 본인에게 있습니다.
+  </footer>
+
+  <div class="foot-meta">무료 물타기·평단가 계산기 · 트레이드시트팩토리 · 2026-12 · <a href="https://tradesheetfactory.github.io/trade-calc/">포지션 사이징 계산기</a></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var market = "KR";
+  var mode = "qty";
+  var shareText = "";
+  var $ = function (id) { return document.getElementById(id); };
+
+  function raw(id) { return String($(id).value).trim(); }
+  function num(id) {
+    var s = raw(id).replace(/,/g, "");
+    if (s === "") return NaN;
+    return Number(s);
+  }
+  function fmt(v, digits) {
+    if (!isFinite(v)) return "—";
+    var d = (digits === undefined) ? 0 : digits;
+    return Number(v).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function setText(id, txt) { $(id).textContent = txt; }
+
+  function priceTxt(v, isUS, digits) {
+    if (!isFinite(v)) return "—";
+    if (isUS) return "$" + fmt(v, digits === undefined ? 2 : digits);
+    return fmt(v, digits === undefined ? 0 : digits) + "원";
+  }
+  function signedPriceTxt(v, isUS) {
+    if (!isFinite(v)) return "—";
+    var a = Math.abs(v);
+    var sign = v > 0 ? "+" : (v < 0 ? "-" : "");
+    if (isUS) return sign + "$" + fmt(a, 2);
+    return sign + fmt(a, 0) + "원";
+  }
+  function roundPrice(v, isUS) {
+    return isUS ? Math.round(v * 100) / 100 : Math.round(v);
+  }
+  function signedPct(v) {
+    if (!isFinite(v)) return "—";
+    return (v > 0 ? "+" : "") + fmt(v, 2) + "%";
+  }
+
+  function showWarning(msg) {
+    var box = $("warnBox");
+    if (msg) {
+      box.textContent = msg;
+      box.classList.add("show");
+    } else {
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+  }
+
+  var RESULT_IDS = ["newAvg", "avgChange", "avgSub", "breakeven", "needRise", "totalQty",
+                    "addAmount", "totalInvest", "addFee",
+                    "cmpAvgBefore", "cmpAvgAfter", "cmpAvgDiff",
+                    "cmpBeBefore", "cmpBeAfter", "cmpBeDiff",
+                    "cmpInvBefore", "cmpInvAfter", "cmpInvDiff",
+                    "cmpQtyBefore", "cmpQtyAfter", "cmpQtyDiff",
+                    "refPx5", "refVal5", "refPx10", "refVal10", "refPx15", "refVal15"];
+
+  function clearResults() {
+    for (var i = 0; i < RESULT_IDS.length; i++) setText(RESULT_IDS[i], "—");
+    shareText = "";
+    $("shareBtn").disabled = true;
+  }
+
+  function setMarket(m) {
+    market = m;
+    var kr = m === "KR";
+    $("btnKR").classList.toggle("active", kr);
+    $("btnUS").classList.toggle("active", !kr);
+    $("btnKR").setAttribute("aria-pressed", kr ? "true" : "false");
+    $("btnUS").setAttribute("aria-pressed", kr ? "false" : "true");
+    $("feeKR").style.display = kr ? "block" : "none";
+    $("feeUS").style.display = kr ? "none" : "block";
+    $("fxField").style.display = kr ? "none" : "block";
+    var units = document.querySelectorAll(".cur");
+    for (var i = 0; i < units.length; i++) units[i].textContent = kr ? "원" : "$";
+    var avg = raw("curAvg");
+    if (kr) {
+      if (avg === "42.5" || avg === "42.50") {
+        $("curAvg").value = 73500;
+        $("addPrice").value = 72000;
+        if (raw("curPrice") !== "") $("curPrice").value = 72500;
+      }
+    } else {
+      if (avg === "73500") {
+        $("curAvg").value = 42.5;
+        $("addPrice").value = 41;
+        if (raw("curPrice") !== "") $("curPrice").value = 40.5;
+      }
+    }
+    if (mode === "amt") {
+      var qn = num("addQty"), apn = num("addPrice");
+      if (isFinite(qn) && qn > 0 && isFinite(apn) && apn > 0) {
+        $("addAmt").value = roundPrice(qn * apn, !kr);
+      }
+    }
+    calc();
+  }
+
+  function setMode(m) {
+    mode = m;
+    var q = m === "qty";
+    $("btnModeQty").classList.toggle("active", q);
+    $("btnModeAmt").classList.toggle("active", !q);
+    $("btnModeQty").setAttribute("aria-pressed", q ? "true" : "false");
+    $("btnModeAmt").setAttribute("aria-pressed", q ? "false" : "true");
+    $("qtyField").style.display = q ? "block" : "none";
+    $("amtField").style.display = q ? "none" : "block";
+    var isUS = market === "US";
+    if (!q) {
+      var ap = num("addPrice"), qv = num("addQty");
+      if (isFinite(ap) && ap > 0 && isFinite(qv) && qv > 0) {
+        $("addAmt").value = roundPrice(qv * ap, isUS);
+      }
+    } else {
+      var ap2 = num("addPrice"), amt = num("addAmt");
+      if (isFinite(ap2) && ap2 > 0 && isFinite(amt) && amt > 0) {
+        $("addQty").value = Math.floor(amt / ap2);
+      }
+    }
+    calc();
+  }
+
+  function calc() {
+    var isUS = market === "US";
+    var curQty = num("curQty");
+    var curAvg = num("curAvg");
+    var addPrice = num("addPrice");
+    var curPriceRaw = raw("curPrice");
+    var curPrice = num("curPrice");
+    var fxRaw = raw("fx");
+    var fxIn = num("fx");
+    var addQty = NaN;
+    var msg = null;
+
+    if (raw("curQty") === "" || !isFinite(curQty) || curQty < 1) msg = "현재 보유 수량을 1주 이상 입력하세요";
+    else if (Math.floor(curQty) !== curQty) msg = "현재 보유 수량은 정수로 입력하세요";
+    else if (raw("curAvg") === "" || !isFinite(curAvg) || curAvg <= 0) msg = "현재 평단가를 0보다 크게 입력하세요";
+    else if (raw("addPrice") === "" || !isFinite(addPrice) || addPrice <= 0) msg = "추가 매수가를 0보다 크게 입력하세요";
+    else if (mode === "qty") {
+      addQty = num("addQty");
+      if (raw("addQty") === "" || !isFinite(addQty) || addQty < 1) msg = "추가 매수 수량을 1주 이상 입력하세요";
+      else if (Math.floor(addQty) !== addQty) msg = "추가 매수 수량은 정수로 입력하세요";
+    } else {
+      var addAmt = num("addAmt");
+      if (raw("addAmt") === "" || !isFinite(addAmt) || addAmt <= 0) msg = "추가 매수 금액을 0보다 크게 입력하세요";
+      else {
+        addQty = Math.floor(addAmt / addPrice);
+        if (addQty < 1) msg = "추가 매수 금액이 추가 매수가보다 작아 1주도 살 수 없습니다";
+      }
+    }
+    if (!msg && curPriceRaw !== "" && (!isFinite(curPrice) || curPrice <= 0)) msg = "현재가는 0보다 커야 합니다";
+    if (!msg && isUS && fxRaw !== "" && (!isFinite(fxIn) || fxIn <= 0)) msg = "환율은 0보다 커야 합니다";
+
+    // ---- 요율 (화면은 % 단위 → 소수로 변환) ----
+    var buyFee = 0, sellFee = 0, tax = 0, usRate = 0, usPer = 0, usSec = 0;
+    if (isUS) {
+      usRate = num("usRate") / 100;
+      usPer = num("usPer");
+      usSec = num("usSec") / 100;
+      if (!isFinite(usRate) || usRate < 0) usRate = 0;
+      if (!isFinite(usPer) || usPer < 0) usPer = 0;
+      if (!isFinite(usSec) || usSec < 0) usSec = 0;
+      if (!msg && (usRate + usSec) >= 1) msg = "매도 거래 비용 비율이 100% 이상입니다";
+    } else {
+      buyFee = num("krBuy") / 100;
+      sellFee = num("krSell") / 100;
+      tax = num("krTax") / 100;
+      if (!isFinite(buyFee) || buyFee < 0) buyFee = 0;
+      if (!isFinite(sellFee) || sellFee < 0) sellFee = 0;
+      if (!isFinite(tax) || tax < 0) tax = 0;
+      if (!msg && (sellFee + tax) >= 1) msg = "매도 거래 비용·세금 비율이 100% 이상입니다";
+    }
+
+    if (msg) {
+      showWarning(msg);
+      clearResults();
+      return;
+    }
+    showWarning(null);
+
+    var existing = curQty * curAvg;
+    var addCost = addQty * addPrice;
+    var total = existing + addCost;
+    var totalQty = curQty + addQty;
+    var newAvg = total / totalQty;
+    var chg = newAvg - curAvg;
+    var chgPct = (newAvg / curAvg - 1) * 100;
+
+    var beforeBe, afterBe, addFee;
+    if (!isUS) {
+      beforeBe = existing * (1 + buyFee) / (curQty * (1 - sellFee - tax));
+      afterBe = total * (1 + buyFee) / (totalQty * (1 - sellFee - tax));
+      addFee = addCost * buyFee;
+    } else {
+      beforeBe = (existing * (1 + usRate) + 2 * usPer) / (curQty * (1 - usRate - usSec));
+      afterBe = (total * (1 + usRate) + 2 * usPer) / (totalQty * (1 - usRate - usSec));
+      addFee = addCost * usRate + usPer;
+    }
+
+    var needRise = null;
+    if (curPriceRaw !== "" && isFinite(curPrice) && curPrice > 0) {
+      needRise = (afterBe / curPrice - 1) * 100;
+    }
+
+    // ---- 결과 표시 ----
+    var bigDigits = isUS ? 2 : 0;
+    var avgTxt = priceTxt(newAvg, isUS, bigDigits);
+    setText("newAvg", avgTxt);
+    setText("avgChange", signedPriceTxt(chg, isUS) + " (" + fmt(chgPct, 2) + "%)");
+    setText("avgSub", "기존 " + priceTxt(curAvg, isUS, bigDigits) + " → 새 평단가 " + avgTxt + " · 총 " + fmt(totalQty) + "주");
+    setText("breakeven", priceTxt(afterBe, isUS, bigDigits));
+    setText("needRise", needRise === null ? "—" : signedPct(needRise));
+    setText("totalQty", fmt(totalQty) + "주");
+    setText("addAmount", priceTxt(addCost, isUS));
+    setText("totalInvest", priceTxt(total, isUS));
+    setText("addFee", priceTxt(addFee, isUS));
+
+    setText("cmpAvgBefore", priceTxt(curAvg, isUS, bigDigits));
+    setText("cmpAvgAfter", avgTxt);
+    setText("cmpAvgDiff", signedPriceTxt(chg, isUS) + " (" + fmt(chgPct, 2) + "%)");
+    setText("cmpBeBefore", priceTxt(beforeBe, isUS, bigDigits));
+    setText("cmpBeAfter", priceTxt(afterBe, isUS, bigDigits));
+    setText("cmpBeDiff", signedPriceTxt(afterBe - beforeBe, isUS) + " (" + fmt((afterBe / beforeBe - 1) * 100, 2) + "%)");
+    setText("cmpInvBefore", priceTxt(existing, isUS));
+    setText("cmpInvAfter", priceTxt(total, isUS));
+    setText("cmpInvDiff", signedPriceTxt(addCost, isUS) + " (" + fmt(addCost / existing * 100, 2) + "%)");
+    setText("cmpQtyBefore", fmt(curQty) + "주");
+    setText("cmpQtyAfter", fmt(totalQty) + "주");
+    setText("cmpQtyDiff", "+" + fmt(addQty) + "주 (+" + fmt(addQty / curQty * 100, 2) + "%)");
+
+    // 참고용 평가손익: 새 평단가 대비 -5% / -10% / -15% (단순 비율, 거래 비용·세금 제외)
+    var refs = [5, 10, 15];
+    for (var i = 0; i < refs.length; i++) {
+      var p = refs[i];
+      var px = newAvg * (1 - p / 100);
+      var pl = (px - newAvg) * totalQty;
+      setText("refPx" + p, priceTxt(px, isUS, bigDigits));
+      setText("refVal" + p, signedPriceTxt(pl, isUS));
+    }
+
+    // ---- 공유 텍스트 (결과 복사 버튼) ----
+    var mktLabel = isUS ? "미국주식" : "국내주식";
+    shareText = "[물타기 계산기] " + mktLabel + "\n"
+      + "보유 " + fmt(curQty) + "주 · 평단 " + priceTxt(curAvg, isUS, bigDigits)
+      + " + 추가 " + fmt(addQty) + "주 @ " + priceTxt(addPrice, isUS, bigDigits) + "\n"
+      + "→ 새 평단가 " + avgTxt + " (" + signedPriceTxt(chg, isUS) + ", " + fmt(chgPct, 2) + "%)\n"
+      + "→ 거래 비용·세금 포함 본전가 " + priceTxt(afterBe, isUS, bigDigits) + "\n"
+      + (needRise === null ? "" : ("→ 본전까지 필요한 상승률 " + signedPct(needRise) + " (현재가 " + priceTxt(curPrice, isUS, bigDigits) + ")\n"))
+      + "→ 총 투자금 " + priceTxt(total, isUS) + " · 총 " + fmt(totalQty) + "주\n"
+      + "무료로 계산해 보기: https://tradesheetfactory.github.io/trade-calc/water/";
+    $("shareBtn").disabled = false;
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text, btn) {
+    if (!text) return;
+    function done(ok) {
+      if (!ok) return;
+      if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+      var orig = btn.getAttribute("data-label");
+      btn.textContent = "복사됨 ✓";
+      btn.classList.add("copied");
+      if (btn._t) clearTimeout(btn._t);
+      btn._t = setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  // ---- 이벤트 바인딩 ----
+  $("btnKR").addEventListener("click", function () { setMarket("KR"); });
+  $("btnUS").addEventListener("click", function () { setMarket("US"); });
+  $("btnModeQty").addEventListener("click", function () { setMode("qty"); });
+  $("btnModeAmt").addEventListener("click", function () { setMode("amt"); });
+
+  var inputs = document.querySelectorAll("input");
+  for (var k = 0; k < inputs.length; k++) {
+    inputs[k].addEventListener("input", calc);
+    inputs[k].addEventListener("change", calc);
+  }
+
+  $("shareBtn").addEventListener("click", function () {
+    if (!shareText) return;
+    copyText(shareText, this);
+  });
+
+  // CTA: 크몽 상품 링크(https://kmong.com/gig/952622) 연결됨. href가 "#"일 때만 이동을 막습니다.
+  $("pro-cta").addEventListener("click", function (e) {
+    if (this.getAttribute("href") === "#") e.preventDefault();
+  });
+
+  setMarket("KR");
+  calc();
+})();
+</script>
+</body>
+</html>

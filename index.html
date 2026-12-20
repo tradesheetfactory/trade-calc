@@ -155,6 +155,20 @@
   .ref-stop.active{border-color:var(--accent);background:var(--blue-l);box-shadow:0 0 0 3px rgba(37,99,235,.10)}
   .ref-stop.active .pct{background:var(--accent);color:#fff}
   .ref-note{font-size:11.5px;color:var(--muted);margin:8px 0 0;line-height:1.5;word-break:keep-all}
+  .share-box{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .share-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 14px;border-radius:11px;border:1.5px solid var(--accent);
+    background:var(--blue-l);color:var(--accent-dark);font-family:inherit;
+    font-size:13.5px;font-weight:800;cursor:pointer;transition:all .15s;word-break:keep-all;
+  }
+  .share-btn:hover{background:#DBEAFE}
+  .share-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .share-btn.copied{background:var(--green);border-color:#86EFAC;color:var(--green-t)}
+  .share-btn:disabled{opacity:.45;cursor:not-allowed}
+  .share-note{font-size:11.5px;color:var(--muted);margin:0;word-break:keep-all}
+  .cross-link{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);word-break:keep-all}
+  .cross-link a{color:var(--accent-dark);font-weight:700}
   .cta{
     margin-top:8px;background:linear-gradient(135deg,#111827,#1F2937);color:#fff;
     border-radius:18px;padding:22px 16px;text-align:center;box-shadow:var(--shadow);
@@ -388,6 +402,11 @@
           </div>
         </div>
 
+        <div class="share-box">
+          <button type="button" class="share-btn" id="shareBtn" aria-label="계산 결과 요약 복사">결과 복사</button>
+          <p class="share-note" id="shareNote">최대 매수 수량·손익분기·손절 손실 요약을 복사해 카페·단체방에 붙여넣을 수 있어요. (투자 조언 아님)</p>
+        </div>
+
         <p class="note">계산식: 1주당 손절 손실(수수료·세금 포함) = (매수가 − 손절가) + 매수가 × 매수 수수료율 + 손절가 × (매도 수수료율 + 거래세율) · 최대 수량 = ROUNDDOWN(허용 손실 ÷ 1주당 손절 손실) · 1차 = ROUNDDOWN(최대 수량 × 1차 비율 ÷ 합계) · 2차 = 최대 수량 − 1차. 미국장은 (허용 손실 ÷ 환율 − 2 × 건당 수수료) ÷ 1주당 손절 손실로 내림합니다. 수수료·세금 기본값은 예시이므로 증권사 실제 요율로 수정하세요.</p>
       </section>
 
@@ -396,6 +415,8 @@
         <a class="btn" id="pro-cta" href="https://kmong.com/gig/952622" target="_blank" rel="noopener nofollow">단타 매매일지 &amp; 리스크 시트 · 5,000원</a>
         <span class="soon">크몽 심사 완료 후 구매 가능 · 6시트 빈양식 + 예시 30건 + PDF 가이드</span>
       </div>
+
+      <p class="cross-link">물타기 후 평단가·본전가가 궁금하다면? <a href="https://tradesheetfactory.github.io/trade-calc/water/">주식 물타기·평단가 계산기 →</a></p>
     </div>
   </div>
 
@@ -412,6 +433,7 @@
   "use strict";
 
   var market = "KR";
+  var shareText = "";
   var $ = function (id) { return document.getElementById(id); };
 
   function raw(id) { return String($(id).value).trim(); }
@@ -469,6 +491,8 @@
     $("maxAmtSub").textContent = "";
     $("lossNote").textContent = "";
     $("lossBar").style.width = "0%";
+    shareText = "";
+    if ($("shareBtn")) $("shareBtn").disabled = true;
   }
 
   // ---- 참고용 손절 % 가격표 (-1% / -2% / -3% / -5%) ----
@@ -640,6 +664,62 @@
       $("lossNote").textContent = "허용 손실(" + fmt(allowed) + "원)의 " + fmt(ratio * 100, 1) + "%"
         + (ratio > 1 ? " — 입력값을 확인하세요." : " — 허용 한도(100%) 안입니다.");
     }
+
+    // ---- 공유 텍스트 (결과 복사 버튼) ----
+    if (maxQty > 0 && be !== null && isFinite(be) && isFinite(stopLoss)) {
+      var mktLabel = isUS ? "미국주식" : "국내주식";
+      var pxTxt = function (v) { return isUS ? ("$" + fmt(v, 2)) : (fmt(v, 0) + "원"); };
+      var beShare = isUS ? ("$" + fmt(be, 2)) : (fmt(be, 0) + "원");
+      var pctTxt = fmt(lossPct, 1);
+      if (pctTxt.slice(-2) === ".0") pctTxt = pctTxt.slice(0, -2);
+      shareText = "[포지션 사이징 계산기] " + mktLabel + "\n"
+        + "운용자금 " + fmt(capital) + "원 · 1회 허용 손실 " + fmt(allowed) + "원 (" + pctTxt + "%)\n"
+        + "매수가 " + pxTxt(entry) + " · 손절가 " + pxTxt(stop) + " · 목표가 " + pxTxt(target) + "\n"
+        + "→ 최대 매수 " + fmt(maxQty) + "주 (1차 " + fmt(q1) + "주 / 2차 " + fmt(q2) + "주)\n"
+        + "→ 거래 비용·세금 포함 손익분기 " + beShare + " · 손절 시 예상 손실 " + fmt(stopLoss) + "원\n"
+        + "무료로 계산해 보기: https://tradesheetfactory.github.io/trade-calc/";
+    } else {
+      shareText = "";
+    }
+    if ($("shareBtn")) $("shareBtn").disabled = !shareText;
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyText(text, btn) {
+    if (!text) return;
+    function done(ok) {
+      if (!ok) return;
+      if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+      var orig = btn.getAttribute("data-label");
+      btn.textContent = "복사됨 ✓";
+      btn.classList.add("copied");
+      if (btn._t) clearTimeout(btn._t);
+      btn._t = setTimeout(function () {
+        btn.textContent = orig;
+        btn.classList.remove("copied");
+      }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
   }
 
   // ---- 이벤트 바인딩 ----
@@ -663,6 +743,14 @@
       var ref = refStopPrice(entry, pct, isUS);
       $("stop").value = isUS ? ref.toFixed(2) : String(ref);
       calc();
+    });
+  }
+
+  var shareBtn = $("shareBtn");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", function () {
+      if (!shareText) return;
+      copyText(shareText, shareBtn);
     });
   }
 
