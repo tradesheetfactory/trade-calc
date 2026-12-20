@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>코인 선물 청산가·레버리지 계산기 (무료) — 롱·숏 청산가 자동 계산</title>
+<meta name="description" content="진입가·레버리지·증거금·유지증거금률(MMR)로 코인 선물 예상 청산가와 청산까지 변동률을 계산하는 무료 웹 계산기. 롱·숏, 거래 비용 포함 근사, 레버리지별 참고 표를 지원합니다. 격리 기준 근사이며 거래소 공식 계산기가 아닙니다.">
+<link rel="canonical" href="https://tradesheetfactory.github.io/trade-calc/liq-calc/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="트레이드시트팩토리">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="코인 선물 청산가·레버리지 계산기 (무료)">
+<meta property="og:description" content="진입가·레버리지·증거금·유지증거금률(MMR)로 코인 선물 예상 청산가와 청산까지 변동률을 계산하는 무료 웹 계산기. 롱·숏, 거래 비용 포함 근사, 레버리지별 참고 표를 지원합니다. 격리 기준 근사이며 거래소 공식 계산기가 아닙니다.">
+<meta property="og:url" content="https://tradesheetfactory.github.io/trade-calc/liq-calc/">
+<meta property="og:image" content="https://tradesheetfactory.github.io/trade-calc/liq-calc/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="코인 선물 청산가·레버리지 계산기 — 트레이드시트팩토리">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="코인 선물 청산가·레버리지 계산기 (무료)">
+<meta name="twitter:description" content="진입가·레버리지·증거금·유지증거금률(MMR)로 코인 선물 예상 청산가와 청산까지 변동률을 계산하는 무료 웹 계산기. 롱·숏, 거래 비용 포함 근사, 레버리지별 참고 표를 지원합니다. 격리 기준 근사이며 거래소 공식 계산기가 아닙니다.">
+<meta name="twitter:image" content="https://tradesheetfactory.github.io/trade-calc/liq-calc/og-image.png">
+<meta name="twitter:image:alt" content="코인 선물 청산가·레버리지 계산기 — 트레이드시트팩토리">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "코인 선물 청산가·레버리지 계산기",
+  "url": "https://tradesheetfactory.github.io/trade-calc/liq-calc/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any (web browser)",
+  "inLanguage": "ko",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"},
+  "description": "진입가·레버리지·증거금·유지증거금률(MMR)로 코인 선물 예상 청산가와 청산까지 변동률을 계산하는 무료 웹 계산기. 롱·숏, 거래 비용 포함 근사, 레버리지별 참고 표를 지원합니다. 격리 기준 근사이며 거래소 공식 계산기가 아닙니다.",
+  "provider": {"@type": "Organization", "name": "트레이드시트팩토리"}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "선물 청산가는 어떻게 계산하나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "격리 기준 단순 근사식으로 계산합니다. 롱 청산가 = 진입가 × (1 − 1/레버리지 + 유지증거금률), 숏 청산가 = 진입가 × (1 + 1/레버리지 − 유지증거금률)입니다. 거래소·격리/교차 모드·유지증거금 티어·펀딩비·거래 비용 구조에 따라 실제 청산가는 달라집니다."}
+    },
+    {
+      "@type": "Question",
+      "name": "바이비트(Bybit) 청산가도 계산할 수 있나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "참고용 근사값으로 계산할 수 있습니다. 이 도구는 거래소 공식 계산기가 아니므로 실제 청산가는 거래소 화면에서 확인하세요. 계산 결과는 참고 수치이며 투자 조언이 아닙니다."}
+    },
+    {
+      "@type": "Question",
+      "name": "거래 비용을 포함하면 청산가가 왜 달라지나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "청산 시점에 발생하는 왕복 거래 비용도 손실에 포함되므로, 거래 비용 포함 근사를 켜면 롱 청산가는 조금 더 높아지고 숏 청산가는 조금 더 낮아집니다. 기본값 왕복 0.11%는 예시이므로 거래소 실제 요율로 바꿔 입력하세요."}
+    },
+    {
+      "@type": "Question",
+      "name": "레버리지를 높이면 청산까지 변동률은 어떻게 달라지나요?",
+      "acceptedAnswer": {"@type": "Answer", "text": "레버리지가 높을수록 청산까지의 가격 변동률은 작아집니다. 유지증거금률 0.5% 기준으로 10배 롱은 진입가에서 약 −9.50%, 100배 롱은 약 −0.50% 움직이면 청산가에 닿는 것으로 계산됩니다. 레버리지별 참고 표에서 배수별 청산가를 비교할 수 있습니다."}
+    }
+  ]
+}
+</script>
+<style>
+  :root{
+    --bg:#F8FAFC; --card:#FFFFFF; --text:#111827; --muted:#6B7280; --line:#D1D5DB;
+    --accent:#2563EB; --accent-dark:#1D4ED8; --navy:#1E3A8A;
+    --yellow:#FFF9DB; --grey:#F3F4F6; --red:#FEE2E2; --red-t:#991B1B;
+    --green:#DCFCE7; --green-t:#166534; --blue-l:#EFF6FF;
+    --radius:16px; --shadow:0 6px 24px rgba(15,23,42,.07);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    line-height:1.55; font-size:16px;
+  }
+  a{color:inherit}
+  .wrap{max-width:1080px;margin:0 auto;padding:20px 16px 48px}
+  header.hero{
+    background:linear-gradient(135deg,#2563EB 0%,#1D4ED8 60%,#1E3A8A 100%);
+    color:#fff;border-radius:22px;padding:26px 22px;box-shadow:var(--shadow);
+    margin-bottom:18px;
+  }
+  header.hero .badge{
+    display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);
+    padding:3px 10px;border-radius:999px;margin-bottom:10px;
+  }
+  header.hero h1{margin:0 0 6px;font-size:clamp(22px,3.4vw,30px);line-height:1.25;word-break:keep-all}
+  header.hero p{margin:0;color:#DBEAFE;font-size:14px;word-break:keep-all}
+  .layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:18px;align-items:start}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .card{
+    background:var(--card);border:1px solid #E5E7EB;border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:18px;margin-bottom:16px;
+  }
+  .card h2{
+    font-size:15px;margin:0 0 12px;color:var(--navy);
+    display:flex;align-items:center;gap:8px;
+  }
+  .card h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:7px;background:var(--blue-l);
+    color:var(--accent);font-size:12px;font-weight:800;
+  }
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+  .field .hint{font-size:12px;color:var(--muted);font-weight:400;margin-left:4px}
+  .field input,.field select{
+    width:100%;padding:11px 12px;border-radius:11px;border:1.5px solid var(--line);
+    background:var(--yellow);font-size:16px;font-weight:700;color:var(--text);
+    outline:none;transition:border-color .15s, box-shadow .15s;
+    appearance:none;-webkit-appearance:none;
+  }
+  .field input:focus,.field select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .field input::placeholder{color:#9CA3AF;font-weight:500}
+  .field.unit{position:relative}
+  .field.unit .u{position:absolute;right:12px;bottom:11px;font-size:13px;color:var(--muted);font-weight:600;pointer-events:none}
+  .field.unit input{padding-right:52px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  @media (max-width:420px){.grid3{grid-template-columns:1fr 1fr}.grid3 .span-all{grid-column:1/-1}}
+  .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .seg button{
+    padding:11px 10px;border-radius:11px;border:1.5px solid var(--line);
+    background:#fff;font-size:14px;font-weight:700;cursor:pointer;color:var(--muted);
+    transition:all .15s;font-family:inherit;word-break:keep-all;
+  }
+  .seg button.active{background:var(--blue-l);border-color:var(--accent);color:var(--accent-dark);box-shadow:0 0 0 3px rgba(37,99,235,.10)}
+  .range{width:100%;margin:4px 0 0;accent-color:var(--accent);height:28px}
+  .chk-row{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;
+    border:1.5px solid var(--line);border-radius:11px;background:#fff;
+    cursor:pointer;font-size:13.5px;font-weight:700;color:var(--text);
+    margin:6px 0 10px;word-break:keep-all;
+  }
+  .chk-row input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}
+  .chk-row .hint{font-size:12px;color:var(--muted);font-weight:500}
+  details.fees{border-top:1px dashed #E5E7EB;margin-top:6px;padding-top:10px}
+  details.fees summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--navy);list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  details.fees summary::-webkit-details-marker{display:none}
+  details.fees summary::after{content:"펼치기 ▾";font-size:12px;color:var(--muted);font-weight:600;flex:none}
+  details.fees[open] summary::after{content:"접기 ▴"}
+  details.fees .grid3{margin-top:10px}
+  details.fees input{background:var(--grey);font-size:14px;padding:9px 10px}
+  details.fees label{font-size:12px;font-weight:600;color:#374151}
+  .warn{
+    display:none;background:var(--red);border:1px solid #FCA5A5;color:var(--red-t);
+    border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;margin-bottom:12px;
+    word-break:keep-all;
+  }
+  .warn.show{display:block}
+  .fixed-banner{
+    background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;border-radius:12px;
+    padding:10px 13px;font-size:13px;font-weight:800;margin-bottom:12px;word-break:keep-all;
+  }
+  .result-hero{
+    background:linear-gradient(135deg,#EFF6FF,#DBEAFE);
+    border:1px solid #BFDBFE;border-radius:14px;padding:14px 16px;margin-bottom:12px;
+    display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  }
+  .result-hero .label{font-size:13px;font-weight:700;color:var(--navy)}
+  .result-hero .big{font-size:clamp(28px,4.6vw,38px);font-weight:900;color:var(--accent-dark);letter-spacing:-.01em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .result-hero .big small{font-size:15px;font-weight:700;margin-left:4px}
+  .result-hero .sub{font-size:12px;color:var(--muted);width:100%}
+  .res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+  @media (max-width:420px){.res-grid{grid-template-columns:1fr}}
+  .tile{background:var(--grey);border:1px solid #E5E7EB;border-radius:12px;padding:11px 12px}
+  .tile .k{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:3px;word-break:keep-all}
+  .tile .v{font-size:17px;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums;word-break:keep-all}
+  .tile.hi-tile{background:var(--blue-l);border-color:#BFDBFE}
+  .tile.hi-tile .v{color:var(--accent-dark)}
+  .subhead{font-size:13.5px;margin:14px 0 8px;color:var(--navy);display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;word-break:keep-all}
+  .subhead .hint{font-size:11.5px;font-weight:500;color:var(--muted)}
+  table.cmp{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+  table.cmp th,table.cmp td{padding:8px 6px;border-bottom:1px solid #E5E7EB;text-align:right;white-space:nowrap}
+  table.cmp thead th{font-size:11.5px;color:var(--muted);font-weight:700}
+  table.cmp th:first-child,table.cmp td:first-child{text-align:left;white-space:normal;font-weight:700;color:#374151}
+  table.cmp thead th:first-child{font-weight:700;color:var(--muted)}
+  table.cmp tr.active th,table.cmp tr.active td{background:var(--blue-l);color:var(--accent-dark);font-weight:800}
+  @media (max-width:420px){table.cmp th,table.cmp td{padding:7px 4px;font-size:11.5px}}
+  .share-box{margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .share-btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    padding:10px 14px;border-radius:11px;border:1.5px solid var(--accent);
+    background:var(--blue-l);color:var(--accent-dark);font-family:inherit;
+    font-size:13.5px;font-weight:800;cursor:pointer;transition:all .15s;word-break:keep-all;
+  }
+  .share-btn:hover{background:#DBEAFE}
+  .share-btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+  .share-btn.copied{background:var(--green);border-color:#86EFAC;color:var(--green-t)}
+  .share-btn:disabled{opacity:.45;cursor:not-allowed}
+  .share-note{font-size:11.5px;color:var(--muted);margin:0;word-break:keep-all}
+  .note{font-size:12px;color:var(--muted);margin:8px 0 0;word-break:keep-all}
+  .cta{
+    margin-top:8px;background:linear-gradient(135deg,#111827,#1F2937);color:#fff;
+    border-radius:18px;padding:22px 16px;text-align:center;box-shadow:var(--shadow);
+    word-break:keep-all;
+  }
+  .cta p{margin:0 0 10px;font-size:14px;color:#E5E7EB;word-break:keep-all}
+  .cta a.btn, #pro-cta{
+    display:inline-block;max-width:100%;background:#FACC15;color:#111827;text-decoration:none;
+    font-weight:900;font-size:clamp(14px,3.9vw,16px);line-height:1.35;padding:13px 18px;border-radius:12px;
+    box-shadow:0 4px 0 #B45309;transition:transform .1s;
+    word-break:keep-all;
+  }
+  .cta a.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #B45309}
+  .cta .soon{display:block;margin-top:9px;font-size:12px;line-height:1.55;color:#9CA3AF;word-break:keep-all}
+  .cross-link{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);word-break:keep-all}
+  .cross-link a{color:var(--accent-dark);font-weight:700}
+  .faq h2{margin-bottom:6px}
+  .faq details{border-top:1px solid #E5E7EB;padding:10px 0}
+  .faq details:first-of-type{border-top:0}
+  .faq summary{cursor:pointer;font-size:14px;font-weight:800;color:var(--navy);list-style:none;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;word-break:keep-all}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-size:18px;line-height:1;color:var(--muted);flex:none}
+  .faq details[open] summary::after{content:"−"}
+  .faq details p{margin:8px 0 0;font-size:13px;color:#374151;word-break:keep-all}
+  footer.disclaimer{
+    margin-top:20px;background:var(--red);border:1px solid #FCA5A5;border-radius:14px;
+    padding:14px 16px;font-size:12.5px;color:var(--red-t);line-height:1.6;word-break:keep-all;
+  }
+  footer.disclaimer b{display:block;margin-bottom:4px;font-size:13px}
+  .foot-meta{margin-top:14px;font-size:12px;color:var(--muted);text-align:center;word-break:keep-all}
+  .foot-meta a{color:var(--accent-dark);font-weight:700}
+  @media (prefers-color-scheme: dark){
+    /* 입력 대비를 위해 다크모드에서도 밝은 카드 유지(인쇄/스크린샷 대비) */
+    body{background:#F1F5F9}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="badge">무료 도구 · 회원가입 없음 · 설치 없음</div>
+    <h1>코인 선물 청산가·레버리지 계산기</h1>
+    <p>진입가·레버리지·증거금·<b>유지증거금률(MMR)</b>만 넣으면 <b>예상 청산가</b>와 <b>청산까지 변동률</b>이 바로 나옵니다. 롱·숏 전환, 거래 비용 포함 근사, 레버리지별 참고 표 지원. <b>격리 기준 근사</b> 도구입니다.</p>
+  </header>
+
+  <div class="layout">
+    <!-- 왼쪽: 입력 -->
+    <div>
+      <section class="card" aria-labelledby="sec1">
+        <h2 id="sec1"><span class="num">1</span>포지션 · 진입가</h2>
+        <div class="field">
+          <label>포지션</label>
+          <div class="seg" role="group" aria-label="포지션 선택">
+            <button type="button" id="btnLong" class="active" aria-pressed="true">롱 (Long · 상승 베팅)</button>
+            <button type="button" id="btnShort" aria-pressed="false">숏 (Short · 하락 베팅)</button>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="field unit">
+            <label for="entry">진입가</label>
+            <input id="entry" type="number" inputmode="decimal" min="0" step="any" value="100000">
+            <span class="u">USDT</span>
+          </div>
+          <div class="field unit">
+            <label for="margin">증거금 <span class="hint">격리 기준</span></label>
+            <input id="margin" type="number" inputmode="decimal" min="0" step="any" value="1000">
+            <span class="u">USDT</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="sec2">
+        <h2 id="sec2"><span class="num">2</span>레버리지 · 유지증거금률</h2>
+        <div class="field unit">
+          <label for="lev">레버리지 <span class="hint">1~100배 · 슬라이더로도 조절</span></label>
+          <input id="lev" type="number" inputmode="numeric" min="1" max="100" step="1" value="10">
+          <span class="u">배</span>
+        </div>
+        <input id="levRange" class="range" type="range" min="1" max="100" step="1" value="10" aria-label="레버리지 슬라이더">
+
+        <div class="field unit">
+          <label for="mmr">유지증거금률 (MMR) <span class="hint">거래소·티어별로 다릅니다</span></label>
+          <input id="mmr" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0.5">
+          <span class="u">%</span>
+        </div>
+
+        <label class="chk-row" for="feeOn">
+          <input type="checkbox" id="feeOn">
+          <span>거래 비용 포함 근사 <span class="hint">왕복 거래 비용을 청산가에 반영</span></span>
+        </label>
+        <div class="field unit" id="feeField">
+          <label for="feePct">왕복 거래 비용률 <span class="hint">예: 0.055% × 2</span></label>
+          <input id="feePct" type="number" inputmode="decimal" min="0" step="0.001" value="0.11">
+          <span class="u">%</span>
+        </div>
+
+        <p class="note">유지증거금률(MMR) 기본값 0.5%는 예시입니다. 거래소의 유지증거금 티어·포지션 크기에 따라 달라지므로 거래소 안내값으로 바꿔 입력하세요. 교차(Cross) 모드는 이 계산식과 다릅니다.</p>
+      </section>
+    </div>
+
+    <!-- 오른쪽: 결과 -->
+    <div>
+      <section class="card" aria-labelledby="sec3" aria-live="polite">
+        <h2 id="sec3"><span class="num">3</span>계산 결과</h2>
+        <div class="fixed-banner" id="fixedBanner" role="note">격리 기준 근사 · 실제 청산가는 거래소에서 확인</div>
+        <div class="warn" id="warnBox" role="alert"></div>
+
+        <div class="result-hero">
+          <div>
+            <div class="label" id="liqLabel">예상 청산가 (롱)</div>
+            <div class="big"><span id="liqPrice">90,500.00</span><small>USDT</small></div>
+          </div>
+          <div style="text-align:right">
+            <div class="label">청산까지 변동률</div>
+            <div style="font-size:15px;font-weight:800;color:var(--navy)" id="liqMove">-9.50%</div>
+          </div>
+          <div class="sub" id="liqSub">롱 · 진입가 100,000.00 USDT · 10배 · 거래 비용 미반영</div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile hi-tile">
+            <div class="k">포지션 수량 <span style="font-weight:500">(기초자산 단위)</span></div>
+            <div class="v" id="qtySize">0.1</div>
+          </div>
+          <div class="tile">
+            <div class="k">명목가치</div>
+            <div class="v" id="notional">10,000.00 USDT</div>
+          </div>
+        </div>
+
+        <div class="res-grid">
+          <div class="tile">
+            <div class="k">청산까지 가격 거리</div>
+            <div class="v" id="priceDist">9,500.00 USDT</div>
+          </div>
+          <div class="tile">
+            <div class="k">청산 시 예상 손실 <span style="font-weight:500">(격리 기준)</span></div>
+            <div class="v" id="expLoss">≈ 1,000.00 USDT</div>
+          </div>
+        </div>
+
+        <h3 class="subhead">레버리지별 참고 표 <span class="hint">같은 진입가·MMR 기준 · 거래 비용 미반영</span></h3>
+        <table class="cmp" id="levTable">
+          <thead>
+            <tr><th scope="col">레버리지</th><th scope="col">롱 청산가 (USDT)</th><th scope="col">숏 청산가 (USDT)</th></tr>
+          </thead>
+          <tbody>
+            <tr data-lev="2"><th scope="row">2x</th><td>50,500.00</td><td>149,500.00</td></tr>
+            <tr data-lev="3"><th scope="row">3x</th><td>67,166.67</td><td>132,833.33</td></tr>
+            <tr data-lev="5"><th scope="row">5x</th><td>80,500.00</td><td>119,500.00</td></tr>
+            <tr data-lev="10"><th scope="row">10x</th><td>90,500.00</td><td>109,500.00</td></tr>
+            <tr data-lev="20"><th scope="row">20x</th><td>95,500.00</td><td>104,500.00</td></tr>
+            <tr data-lev="50"><th scope="row">50x</th><td>98,500.00</td><td>101,500.00</td></tr>
+            <tr data-lev="100"><th scope="row">100x</th><td>99,500.00</td><td>100,500.00</td></tr>
+          </tbody>
+        </table>
+
+        <div class="share-box">
+          <button type="button" class="share-btn" id="shareBtn" aria-label="계산 결과 요약 복사">결과 복사</button>
+          <button type="button" class="share-btn" id="imgBtn" aria-label="계산 결과 카드 이미지 저장">결과 이미지 저장</button>
+          <p class="share-note" id="shareNote">예상 청산가 요약을 복사하거나 결과 카드 이미지(PNG)로 저장해 카페·단체방에 공유할 수 있어요. (투자 조언 아님)</p>
+        </div>
+
+        <p class="note">계산식(격리 기준 단순 근사): 포지션 수량 = 증거금 × 레버리지 ÷ 진입가 · 롱 청산가 = 진입가 × (1 − 1/레버리지 + MMR) · 숏 청산가 = 진입가 × (1 + 1/레버리지 − MMR) · 거래 비용 포함 근사는 롱에서 왕복 거래 비용률을 빼고, 숏에서 더합니다. 청산까지 변동률 = (청산가 ÷ 진입가 − 1) × 100. 청산 시 예상 손실 ≈ 증거금 전액(격리 기준). 거래소·격리/교차 모드·유지증거금 티어·펀딩비에 따라 실제 청산가는 달라지며, 거래소 공식 계산기가 아닙니다.</p>
+      </section>
+
+      <div class="cta">
+        <p>이 기록을 자동으로 쌓고 복기하고 싶다면 →</p>
+        <a class="btn" id="pro-cta" href="https://kmong.com/gig/952622" target="_blank" rel="noopener nofollow">단타 매매일지 &amp; 리스크 시트 · 5,000원</a>
+        <span class="soon">크몽 심사 완료 후 구매 가능 · 6시트 빈양식 + 예시 30건 + PDF 가이드</span>
+      </div>
+
+      <p class="cross-link">주식 계산기도 써보세요 → <a href="https://tradesheetfactory.github.io/trade-calc/">무료 포지션 사이징 계산기</a> · <a href="https://tradesheetfactory.github.io/trade-calc/water/">주식 물타기·평단가 계산기</a></p>
+    </div>
+  </div>
+
+  <section class="card faq" aria-labelledby="faqTitle">
+    <h2 id="faqTitle"><span class="num">?</span>자주 묻는 질문</h2>
+    <details>
+      <summary>선물 청산가는 어떻게 계산하나요?</summary>
+      <p>격리 기준 단순 근사식으로 계산합니다. 롱 청산가 = 진입가 × (1 − 1/레버리지 + 유지증거금률), 숏 청산가 = 진입가 × (1 + 1/레버리지 − 유지증거금률)입니다. 거래소·격리/교차 모드·유지증거금 티어·펀딩비·거래 비용 구조에 따라 실제 청산가는 달라집니다.</p>
+    </details>
+    <details>
+      <summary>바이비트(Bybit) 청산가도 계산할 수 있나요?</summary>
+      <p>참고용 근사값으로 계산할 수 있습니다. 이 도구는 거래소 공식 계산기가 아니므로 실제 청산가는 거래소 화면에서 확인하세요. 계산 결과는 참고 수치이며 투자 조언이 아닙니다.</p>
+    </details>
+    <details>
+      <summary>거래 비용을 포함하면 청산가가 왜 달라지나요?</summary>
+      <p>청산 시점에 발생하는 왕복 거래 비용도 손실에 포함되므로, 거래 비용 포함 근사를 켜면 롱 청산가는 조금 더 높아지고 숏 청산가는 조금 더 낮아집니다. 기본값 왕복 0.11%는 예시이므로 거래소 실제 요율로 바꿔 입력하세요.</p>
+    </details>
+    <details>
+      <summary>레버리지를 높이면 청산까지 변동률은 어떻게 달라지나요?</summary>
+      <p>레버리지가 높을수록 청산까지의 가격 변동률은 작아집니다. 유지증거금률 0.5% 기준으로 10배 롱은 진입가에서 약 −9.50%, 100배 롱은 약 −0.50% 움직이면 청산가에 닿는 것으로 계산됩니다. 레버리지별 참고 표에서 배수별 청산가를 비교할 수 있습니다.</p>
+    </details>
+  </section>
+
+  <footer class="disclaimer">
+    <b>면책 고지</b>
+    본 도구는 격리 기준의 단순 근사식으로 예상 청산가를 계산하는 참고용 도구이며 거래소 공식 계산기가 아닙니다. 실제 청산가는 거래소·격리/교차 모드·유지증거금 티어·펀딩비·거래 비용에 따라 달라집니다. 투자 조언이나 수익을 보장하지 않으며, 선물 거래 손실의 책임은 투자자 본인에게 있습니다.
+  </footer>
+
+  <div class="foot-meta">무료 코인 선물 청산가·레버리지 계산기 · 트레이드시트팩토리 · 2026-12 · <a href="https://tradesheetfactory.github.io/trade-calc/">포지션 사이징 계산기</a> · <a href="https://tradesheetfactory.github.io/trade-calc/water/">물타기·평단가 계산기</a></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var pos = "long";
+  var shareText = "";
+  var card = null;
+  var LEVS = [2, 3, 5, 10, 20, 50, 100];
+  var $ = function (id) { return document.getElementById(id); };
+
+  function raw(id) { return String($(id).value).trim(); }
+  function num(id) {
+    var s = raw(id).replace(/,/g, "");
+    if (s === "") return NaN;
+    return Number(s);
+  }
+  function fmt(v, digits) {
+    if (!isFinite(v)) return "—";
+    var d = (digits === undefined) ? 0 : digits;
+    return Number(v).toLocaleString("ko-KR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function setText(id, txt) { $(id).textContent = txt; }
+  function fmtPx(v) { return fmt(v, 2); }
+  function signedPct(v) {
+    if (!isFinite(v)) return "—";
+    return (v > 0 ? "+" : "") + fmt(v, 2) + "%";
+  }
+  function fmtQty(v) {
+    if (!isFinite(v)) return "—";
+    return Number(v).toLocaleString("ko-KR", { minimumFractionDigits: 0, maximumFractionDigits: 6 });
+  }
+
+  function showWarning(msg) {
+    var box = $("warnBox");
+    if (msg) {
+      box.textContent = msg;
+      box.classList.add("show");
+    } else {
+      box.textContent = "";
+      box.classList.remove("show");
+    }
+  }
+
+  function clearResults() {
+    var ids = ["liqPrice", "liqMove", "liqSub", "qtySize", "notional", "priceDist", "expLoss"];
+    for (var i = 0; i < ids.length; i++) setText(ids[i], "—");
+    var rows = document.querySelectorAll("#levTable tbody tr");
+    for (var j = 0; j < rows.length; j++) {
+      rows[j].querySelectorAll("td")[0].textContent = "—";
+      rows[j].querySelectorAll("td")[1].textContent = "—";
+      rows[j].classList.remove("active");
+    }
+    shareText = "";
+    card = null;
+    $("shareBtn").disabled = true;
+    $("imgBtn").disabled = true;
+  }
+
+  function setPos(p) {
+    pos = p;
+    var isLong = p === "long";
+    $("btnLong").classList.toggle("active", isLong);
+    $("btnShort").classList.toggle("active", !isLong);
+    $("btnLong").setAttribute("aria-pressed", isLong ? "true" : "false");
+    $("btnShort").setAttribute("aria-pressed", isLong ? "false" : "true");
+    calc();
+  }
+
+  function updateLevTable(entry, mmrR) {
+    var rows = document.querySelectorAll("#levTable tbody tr");
+    var levNow = num("lev");
+    var valid = isFinite(entry) && entry > 0 && isFinite(mmrR) && mmrR >= 0 && mmrR < 1;
+    for (var i = 0; i < rows.length; i++) {
+      var tr = rows[i];
+      var L = Number(tr.getAttribute("data-lev"));
+      var tds = tr.querySelectorAll("td");
+      if (!valid) {
+        tds[0].textContent = "—";
+        tds[1].textContent = "—";
+        tr.classList.remove("active");
+        continue;
+      }
+      tds[0].textContent = fmtPx(entry * (1 - 1 / L + mmrR));
+      tds[1].textContent = fmtPx(entry * (1 + 1 / L - mmrR));
+      tr.classList.toggle("active", isFinite(levNow) && levNow === L);
+    }
+  }
+
+  function calc() {
+    var isLong = pos === "long";
+    var entry = num("entry");
+    var margin = num("margin");
+    var lev = num("lev");
+    var mmr = num("mmr");
+    var feeOn = $("feeOn").checked;
+    var feePct = num("feePct");
+    var msg = null;
+
+    if (raw("entry") === "" || !isFinite(entry) || entry <= 0) msg = "진입가를 0보다 크게 입력하세요";
+    else if (raw("margin") === "" || !isFinite(margin) || margin <= 0) msg = "증거금을 0보다 크게 입력하세요";
+    else if (raw("lev") === "" || !isFinite(lev) || lev < 1 || lev > 100) msg = "레버리지는 1~100배 사이로 입력하세요";
+    else if (Math.floor(lev) !== lev) msg = "레버리지는 정수로 입력하세요";
+    else if (raw("mmr") === "" || !isFinite(mmr) || mmr < 0 || mmr >= 100) msg = "유지증거금률(MMR)은 0% 이상 100% 미만으로 입력하세요";
+    else if (feeOn && (raw("feePct") === "" || !isFinite(feePct) || feePct < 0 || feePct >= 100)) msg = "왕복 거래 비용률은 0% 이상 100% 미만으로 입력하세요";
+
+    var mmrR = mmr / 100;
+    updateLevTable(entry, mmrR);
+
+    if (msg) {
+      showWarning(msg);
+      clearResults();
+      return;
+    }
+
+    var feeR = feeOn ? feePct / 100 : 0;
+    var longLiq = entry * (1 - 1 / lev + mmrR - feeR);
+    var shortLiq = entry * (1 + 1 / lev - mmrR + feeR);
+    var liq = isLong ? longLiq : shortLiq;
+
+    if (liq <= 0) {
+      showWarning("계산된 청산가가 0 USDT 이하입니다 — 레버리지·유지증거금률·거래 비용률을 확인하세요");
+      clearResults();
+      return;
+    }
+    if ((isLong && liq >= entry) || (!isLong && liq <= entry)) {
+      showWarning("유지증거금률(MMR)이 1/레버리지보다 커서 청산가가 진입가를 넘어섭니다 — 입력값을 확인하세요");
+      clearResults();
+      return;
+    }
+    showWarning(null);
+
+    var qty = margin * lev / entry;
+    var notional = qty * entry;
+    var movePct = (liq / entry - 1) * 100;
+    var priceDist = Math.abs(entry - liq);
+    var posLabel = isLong ? "롱" : "숏";
+    var feeNote = feeOn ? ("거래 비용 포함 근사(왕복 " + fmt(feePct, 3) + "%)") : "거래 비용 미반영";
+
+    setText("liqLabel", "예상 청산가 (" + posLabel + ")");
+    setText("liqPrice", fmtPx(liq));
+    setText("liqMove", signedPct(movePct));
+    setText("liqSub", posLabel + " · 진입가 " + fmtPx(entry) + " USDT · " + fmt(lev) + "배 · " + feeNote);
+    setText("qtySize", fmtQty(qty));
+    setText("notional", fmtPx(notional) + " USDT");
+    setText("priceDist", fmtPx(priceDist) + " USDT");
+    setText("expLoss", "≈ " + fmtPx(margin) + " USDT");
+
+    // ---- 공유 텍스트 (결과 복사 버튼) ----
+    shareText = "[청산가 계산기] " + posLabel + " " + fmt(lev) + "배\n"
+      + "진입가 " + fmtPx(entry) + " USDT · 증거금 " + fmtPx(margin) + " USDT · MMR " + fmt(mmr, 2) + "%\n"
+      + "→ 예상 청산가 " + fmtPx(liq) + " USDT (" + signedPct(movePct) + ")\n"
+      + "→ 청산까지 가격 거리 " + fmtPx(priceDist) + " USDT · 포지션 수량 " + fmtQty(qty) + "\n"
+      + "→ 청산 시 예상 손실 ≈ " + fmtPx(margin) + " USDT (증거금 전액 · 격리 기준)\n"
+      + (feeOn ? ("→ 거래 비용 포함 근사(왕복 " + fmt(feePct, 3) + "%)\n") : "")
+      + "무료로 계산해 보기: https://tradesheetfactory.github.io/trade-calc/liq-calc/";
+    $("shareBtn").disabled = false;
+    $("imgBtn").disabled = false;
+
+    // ---- 결과 카드 이미지 데이터 ----
+    card = {
+      title: "코인 선물 청산가 계산기",
+      subtitle: posLabel + " " + fmt(lev) + "배 · 진입가 " + fmtPx(entry) + " USDT · 증거금 " + fmtPx(margin) + " USDT",
+      heroLabel: "예상 청산가 (" + posLabel + ")",
+      heroValue: fmtPx(liq) + " USDT",
+      heroSub: "청산까지 변동률 " + signedPct(movePct) + " · MMR " + fmt(mmr, 2) + "% · " + (feeOn ? "거래 비용 포함 근사" : "거래 비용 미반영"),
+      tiles: [
+        { k: "포지션 수량 (기초자산 단위)", v: fmtQty(qty) },
+        { k: "명목가치", v: fmtPx(notional) + " USDT" },
+        { k: "청산까지 가격 거리", v: fmtPx(priceDist) + " USDT" },
+        { k: "청산 시 예상 손실 (격리 기준)", v: "≈ " + fmtPx(margin) + " USDT" }
+      ],
+      url: "tradesheetfactory.github.io/trade-calc/liq-calc/",
+      disclaimer: "격리 기준 근사 · 거래소 공식 계산기 아님 · 투자 조언 아님"
+    };
+  }
+
+  function fallbackCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.top = "-1000px";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand("copy");
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function flashLabel(btn, txt) {
+    if (!btn.getAttribute("data-label")) btn.setAttribute("data-label", btn.textContent);
+    var orig = btn.getAttribute("data-label");
+    btn.textContent = txt;
+    btn.classList.add("copied");
+    if (btn._t) clearTimeout(btn._t);
+    btn._t = setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove("copied");
+    }, 1600);
+  }
+
+  function copyText(text, btn) {
+    if (!text) return;
+    function done(ok) {
+      if (!ok) return;
+      flashLabel(btn, "복사됨 ✓");
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(fallbackCopy(text)); });
+    } else {
+      done(fallbackCopy(text));
+    }
+  }
+
+  // ---- 결과 카드 이미지 저장 (HTML5 Canvas · 외부 라이브러리 없음) ----
+  var CARD_FONT = '"Pretendard","Apple SD Gothic Neo","Malgun Gothic","맑은 고딕",system-ui,sans-serif';
+
+  function cardRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function cardFitSize(ctx, text, maxSize, maxW, weight) {
+    var s = maxSize;
+    while (s > 14) {
+      ctx.font = weight + " " + s + "px " + CARD_FONT;
+      if (ctx.measureText(text).width <= maxW) break;
+      s -= 2;
+    }
+    return s;
+  }
+
+  function buildCardCanvas(c) {
+    var W = 1080, H = 960;
+    var cv = document.createElement("canvas");
+    cv.width = W;
+    cv.height = H;
+    var ctx = cv.getContext("2d");
+    if (!ctx) return null;
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, "#0B1830");
+    g.addColorStop(1, "#050B18");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.strokeStyle = "rgba(246,196,83,.30)";
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(W - 30, 20, 150, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = "rgba(94,234,212,.24)";
+    ctx.beginPath(); ctx.arc(20, H - 20, 170, 0, Math.PI * 2); ctx.stroke();
+
+    var pad = 64, maxW = W - pad * 2;
+    ctx.textBaseline = "top";
+
+    // badge pill
+    var badge = "무료 웹 계산기 · 트레이드시트팩토리";
+    ctx.font = "700 24px " + CARD_FONT;
+    var bw = ctx.measureText(badge).width + 44;
+    ctx.fillStyle = "#112140";
+    cardRoundRect(ctx, pad, 56, bw, 46, 23);
+    ctx.fill();
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#FDE68A";
+    ctx.fillText(badge, pad + 22, 68);
+
+    // title
+    var ts = cardFitSize(ctx, c.title, 52, maxW, "800");
+    ctx.fillStyle = "#F8FAFC";
+    ctx.fillText(c.title, pad, 128);
+
+    // subtitle
+    var ss = cardFitSize(ctx, c.subtitle, 27, maxW, "600");
+    ctx.fillStyle = "#5EEAD4";
+    ctx.fillText(c.subtitle, pad, 198);
+
+    // hero box
+    var hy = 268, hh = 206;
+    ctx.fillStyle = "#112140";
+    cardRoundRect(ctx, pad, hy, maxW, hh, 24);
+    ctx.fill();
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "700 26px " + CARD_FONT;
+    ctx.fillText(c.heroLabel, pad + 36, hy + 26);
+    var hs = cardFitSize(ctx, c.heroValue, 70, maxW - 72, "800");
+    ctx.fillStyle = "#F6C453";
+    ctx.fillText(c.heroValue, pad + 36, hy + 66);
+    var hsub = cardFitSize(ctx, c.heroSub, 26, maxW - 72, "600");
+    ctx.fillStyle = "#5EEAD4";
+    ctx.fillText(c.heroSub, pad + 36, hy + 154);
+
+    // tiles (2 x 2)
+    var gap = 20, tw = (maxW - gap) / 2, th = 124, ty0 = 498;
+    for (var i = 0; i < c.tiles.length && i < 4; i++) {
+      var tx = pad + (i % 2) * (tw + gap);
+      var ty = ty0 + Math.floor(i / 2) * (th + gap);
+      ctx.fillStyle = "#112140";
+      cardRoundRect(ctx, tx, ty, tw, th, 20);
+      ctx.fill();
+      ctx.strokeStyle = "rgba(45,212,191,.40)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      var ks = cardFitSize(ctx, c.tiles[i].k, 22, tw - 52, "600");
+      ctx.fillStyle = "#94A3B8";
+      ctx.font = "600 " + ks + "px " + CARD_FONT;
+      ctx.fillText(c.tiles[i].k, tx + 26, ty + 22);
+      var vs = cardFitSize(ctx, c.tiles[i].v, 34, tw - 52, "800");
+      ctx.fillStyle = "#F8FAFC";
+      ctx.font = "800 " + vs + "px " + CARD_FONT;
+      ctx.fillText(c.tiles[i].v, tx + 26, ty + 62);
+    }
+
+    // footer divider + url + disclaimer
+    var divY = 832;
+    ctx.strokeStyle = "#F6C453";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(pad, divY); ctx.lineTo(W - pad, divY); ctx.stroke();
+    var us = cardFitSize(ctx, c.url, 27, maxW, "700");
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "700 " + us + "px " + CARD_FONT;
+    ctx.fillText(c.url, pad, 852);
+    var ds = cardFitSize(ctx, c.disclaimer, 22, maxW, "600");
+    ctx.fillStyle = "#94A3B8";
+    ctx.font = "600 " + ds + "px " + CARD_FONT;
+    ctx.fillText(c.disclaimer, pad, 896);
+    return cv;
+  }
+
+  function downloadCanvas(cv, filename) {
+    function trigger(url, revoke) {
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      if (revoke) setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    }
+    if (cv.toBlob) {
+      cv.toBlob(function (blob) {
+        if (blob) trigger(URL.createObjectURL(blob), true);
+        else trigger(cv.toDataURL("image/png"), false);
+      }, "image/png");
+    } else {
+      trigger(cv.toDataURL("image/png"), false);
+    }
+  }
+
+  // ---- 이벤트 바인딩 ----
+  $("btnLong").addEventListener("click", function () { setPos("long"); });
+  $("btnShort").addEventListener("click", function () { setPos("short"); });
+
+  $("levRange").addEventListener("input", function () {
+    $("lev").value = this.value;
+    calc();
+  });
+  $("lev").addEventListener("input", function () {
+    var v = num("lev");
+    if (isFinite(v) && v >= 1 && v <= 100) $("levRange").value = Math.round(v);
+  });
+  $("feeOn").addEventListener("change", calc);
+
+  var inputs = document.querySelectorAll("input");
+  for (var k = 0; k < inputs.length; k++) {
+    inputs[k].addEventListener("input", calc);
+    inputs[k].addEventListener("change", calc);
+  }
+
+  $("shareBtn").addEventListener("click", function () {
+    if (!shareText) return;
+    copyText(shareText, this);
+  });
+
+  $("imgBtn").addEventListener("click", function () {
+    if (!card) return;
+    var btn = this;
+    try {
+      var cv = buildCardCanvas(card);
+      if (!cv) { flashLabel(btn, "이미지 저장 실패"); return; }
+      downloadCanvas(cv, "tradesheet-calc-liq-calc.png");
+      flashLabel(btn, "이미지 저장 ✓");
+    } catch (e) {
+      flashLabel(btn, "이미지 저장 실패");
+    }
+  });
+
+  // CTA: 크몽 상품 링크(https://kmong.com/gig/952622) 연결됨. href가 "#"일 때만 이동을 막습니다.
+  $("pro-cta").addEventListener("click", function (e) {
+    if (this.getAttribute("href") === "#") e.preventDefault();
+  });
+
+  setPos("long");
+  calc();
+})();
+</script>
+</body>
+</html>
